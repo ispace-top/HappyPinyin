@@ -34,7 +34,7 @@ export const ALL_ACHIEVEMENTS: Achievement[] = [
     name: '打字小能手',
     description: '集齐打字广场所有贴纸',
     icon: '⌨️',
-    condition: { type: 'zone_stickers', zoneId: 'typing', count: 7 },
+    condition: { type: 'zone_stickers', zoneId: 'typing', count: 9 },
   },
   {
     id: 'bubble-stickers',

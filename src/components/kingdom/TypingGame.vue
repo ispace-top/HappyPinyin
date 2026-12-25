@@ -6,11 +6,14 @@ import GameFeedbackToast from '@/components/game/GameFeedbackToast.vue'
 import ProgressBar from '@/components/game/ProgressBar.vue'
 import GameScoreBar from '@/components/game/GameScoreBar.vue'
 import FallingCard from '@/components/kingdom/FallingCard.vue'
+import AppleBlastScene from '@/components/kingdom/AppleBlastScene.vue'
+import FrogRiverScene from '@/components/kingdom/FrogRiverScene.vue'
 import PinyinKeyboard from '@/components/kingdom/PinyinKeyboard.vue'
 import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
 import { getBestChar, getBestEntry, getToneEntry } from '@/utils/syllableChars'
 import { syllableCombinations } from '@/data/syllableCombinations'
+import { buildAppleChoices } from '@/utils/typingArcade'
 
 const props = defineProps<{
   engine: ReturnType<typeof useKingdomGameEngine>
@@ -38,6 +41,7 @@ const TONE_MARKS = ['ˉ', 'ˊ', 'ˇ', 'ˋ']
 const TONE_LABELS = ['一声', '二声', '三声', '四声']
 
 const toneRequired = computed(() => props.config.toneRequired ?? false)
+const typingMode = computed(() => props.config.typingMode ?? 'classic')
 
 const targetChar = computed(() => {
   const round = currentRoundData.value
@@ -62,6 +66,16 @@ const targetWords = computed(() => {
   return entry.word1 ? `${entry.word1} · ${entry.word2}` : ''
 })
 
+const appleChoices = computed(() => {
+  const round = currentRoundData.value
+  if (typingMode.value !== 'apple' || !round?.targetSyllable || !targetChar.value) return []
+  return buildAppleChoices(
+    round.targetSyllable,
+    targetChar.value,
+    props.config.syllablePool ?? [],
+  )
+})
+
 function vibrateShort() {
   try { navigator.vibrate?.(100) } catch { /* not supported */ }
 }
@@ -81,7 +95,6 @@ function handleFire() {
     setTimeout(() => {
       if (!alive) return
       feedbackActive.value = false
-      feedbackState.value = 'idle'
       typedText.value = ''
       selectedTone.value = null
       roundTransitioning.value = true
@@ -89,6 +102,9 @@ function handleFire() {
         if (!alive) return
         roundTransitioning.value = false
         const hasMore = props.engine.nextRound()
+        // Keep the blast/cheer on screen through the short hand-off, then
+        // clear it in the same tick as the round advances.
+        feedbackState.value = 'idle'
         if (!hasMore) {
           emit('finished')
         } else {
@@ -165,7 +181,8 @@ watch(() => state.currentRound, () => {
 </script>
 
 <template>
-  <div class="typing-game">
+  <div class="typing-game" :class="[`mode-${typingMode}`, `feedback-${feedbackState}`]">
+    <span v-if="feedbackState === 'correct'" class="typing-impact" aria-hidden="true" />
     <GameFeedbackToast
       :kind="feedbackState === 'idle' ? null : feedbackState"
       :score="state.score"
@@ -193,12 +210,32 @@ watch(() => state.currentRound, () => {
       <ProgressBar :current="state.currentRound" :total="state.rounds.length" :color="progressColor" />
       <GameScoreBar :score="state.score" :combo="state.combo" />
 
-      <div class="content-area">
+      <div class="content-area" :class="`content-${typingMode}`">
         <FallingCard
-          v-if="currentRoundData?.targetSyllable"
+          v-if="typingMode === 'classic' && currentRoundData?.targetSyllable"
           :character="targetChar"
           :words="targetWords"
           :feedback-state="feedbackState"
+          :points="state.lastScoreGain"
+          @replay="handleReplay"
+        />
+        <AppleBlastScene
+          v-else-if="typingMode === 'apple'"
+          :choices="appleChoices"
+          :character="targetChar"
+          :words="targetWords"
+          :feedback-state="feedbackState"
+          :points="state.lastScoreGain"
+          @replay="handleReplay"
+        />
+        <FrogRiverScene
+          v-else-if="typingMode === 'frog'"
+          :total="state.rounds.length"
+          :current-round="state.currentRound"
+          :character="targetChar"
+          :words="targetWords"
+          :feedback-state="feedbackState"
+          :points="state.lastScoreGain"
           @replay="handleReplay"
         />
 
@@ -250,6 +287,23 @@ watch(() => state.currentRound, () => {
   background: linear-gradient(180deg, #FFF8F0 0%, #FFF0E0 50%, #F0F4FF 100%);
 }
 
+.typing-impact {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 47%, rgba(255, 255, 246, 0.72) 0%, rgba(255, 240, 182, 0.35) 22%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: typing-impact 0.58s ease-out forwards;
+}
+
+@keyframes typing-impact {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @media (max-width: 767px) {
   .typing-game {
     /* Keep the on-screen keyboard above the app's fixed bottom navigation. */
@@ -261,6 +315,7 @@ watch(() => state.currentRound, () => {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   min-height: 0;
@@ -339,11 +394,32 @@ watch(() => state.currentRound, () => {
   min-height: 170px;
 }
 
+.content-area.content-apple,
+.content-area.content-frog {
+  min-height: 190px;
+  padding: 2px 10px;
+}
+
 @media (max-height: 600px) {
   /* Give the question, tone buttons and submit key room on short screens. */
   .hud { display: none; }
   .top-section > .progress-bar { display: none; }
   .content-area { gap: 4px; }
+}
+
+@media (max-height: 500px) {
+  /* Touch phones in landscape: reclaim the tab bar and keyboard height so
+     the current question and submit button can stay on screen together. */
+  .typing-game { bottom: 0; z-index: 150; }
+  .top-section > .game-score-bar { display: none; }
+  .content-area,
+  .content-area.content-apple,
+  .content-area.content-frog { min-height: 0; padding: 0 10px; }
+  .top-section { gap: 2px; }
+  .submit-bar { padding: 2px 10px; }
+  .typing-preview { height: 30px; font-size: 1rem; }
+  .fire-btn { height: 30px; min-width: 72px; padding: 0 10px; font-size: 0.82rem; }
+  .keyboard-hint { display: none; }
 }
 
 /* Tone selector */
@@ -454,5 +530,12 @@ watch(() => state.currentRound, () => {
 @media (min-width: 768px) {
   .fire-btn { min-width: 120px; font-size: 1.05rem; height: 44px; }
   .typing-preview { height: 44px; font-size: 1.4rem; }
+}
+
+/* Keep the height-specific compact controls after the width presets. */
+@media (max-height: 500px) {
+  .keyboard-hint { display: none; }
+  .typing-preview { height: 30px; font-size: 1rem; }
+  .fire-btn { height: 30px; min-width: 72px; padding: 0 10px; font-size: 0.82rem; }
 }
 </style>
