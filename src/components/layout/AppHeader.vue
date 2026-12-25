@@ -37,6 +37,9 @@ const { isAutoMode, toggle } = useAudioMode()
           <RouterLink to="/builder" class="nav-link" :class="{ active: route.name === 'builder' }">
             拼一拼
           </RouterLink>
+          <RouterLink to="/preview" class="nav-link" :class="{ active: route.name === 'preview' }">
+            新玩法
+          </RouterLink>
         </nav>
         <button
           class="audio-toggle"

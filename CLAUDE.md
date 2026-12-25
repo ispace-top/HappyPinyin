@@ -43,6 +43,7 @@ stickers and audio fallback). There is no linter currently configured.
 | `/game/bubble` | `kingdom/BubblePage` | Bubble pop recognition games |
 | `/game/play/:gameId` | `kingdom/GamePlayPage` | Generic game session — loads the right mechanic component based on `GameConfig.mechanic` |
 | `/about` | `AboutPage` | About page |
+| `/preview` | `PreviewPage` | Public release preview page for the typing arcade modes (linked from the home page and header) |
 
 ### Game Engines (Two Generations)
 

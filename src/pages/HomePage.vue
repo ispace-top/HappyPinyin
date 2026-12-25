@@ -37,6 +37,15 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
           <p class="feature-desc">听辨、拼读和打字，闯关收集星星！</p>
         </div>
       </RouterLink>
+
+      <RouterLink to="/preview" class="preview-banner">
+        <span class="preview-banner-icon">🆕</span>
+        <span class="preview-banner-text">
+          <strong>新玩法预览</strong>
+          <small>🍎 消灭苹果 · 🐸 青蛙过河</small>
+        </span>
+        <span class="preview-banner-arrow">→</span>
+      </RouterLink>
     </section>
 
     <section class="tips">
@@ -145,6 +154,36 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
 
 .card-read .feature-icon { background: var(--color-initial-light); }
 .card-build .feature-icon { background: var(--color-brand-orange-bg); }
+
+.preview-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  color: #8c4b32;
+  background: linear-gradient(120deg, #fff4d5, #ffe7e5);
+  box-shadow: inset 0 0 0 1px rgba(213, 132, 89, 0.14);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.preview-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(180, 114, 72, 0.14);
+}
+
+.preview-banner-icon { font-size: 1.25rem; }
+
+.preview-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.preview-banner-text strong { font-size: var(--font-size-sm); }
+.preview-banner-text small { color: #9b6b58; font-size: var(--font-size-xs); }
+.preview-banner-arrow { color: #e07a4c; font-size: 1.2rem; font-weight: 700; }
 
 .feature-text {
   display: flex;

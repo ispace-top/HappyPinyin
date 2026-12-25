@@ -9,7 +9,7 @@
 
 **把拼音学习变成一场小游戏。**
 
-[在线体验](https://hpinyin.vercel.app) · [Docker Hub 镜像](https://hub.docker.com/r/wapedkj/happy-pinyin) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
+[在线体验](https://hpinyin.vercel.app) · [新玩法预览](https://hpinyin.vercel.app/#/preview) · [Docker Hub 镜像](https://hub.docker.com/r/wapedkj/happy-pinyin) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
 
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -100,6 +100,7 @@
 
 - 🍎 **消灭苹果**：从 4 个苹果里找出提示字，输入拼音把它打爆。答对时会有冲击波、苹果碎片、星星火花和飘分，错题会晃动并清空连击。
 - 🐸 **青蛙过河**：输入提示字的拼音，小青蛙就会跳到下一片荷叶，越过整条河；答对后会溅起水花并亮起前进的道路。
+- 🎬 想先看效果？打开 [新玩法预览页](https://hpinyin.vercel.app/#/preview)，一页看完两个打字街机的新玩法。
 - 每局 10 题，首次答对得 10 分，第二次答对得 6 分，第三次及以后答对得 3 分。
 - 连续答对 3 题起有每题 3 分加成，连续答对 6 题起有每题 5 分加成。
 - 单局得分达到 40 / 65 / 100 分，分别获得 1 / 2 / 3 颗星。
@@ -155,17 +156,17 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 
 ```bash
 # 推荐固定版本，升级时再替换 tag
-docker pull wapedkj/happy-pinyin:0.11.0
-docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.11.0
+docker pull wapedkj/happy-pinyin:0.12.0
+docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.12.0
 # 打开 http://localhost:8080
 ```
 
-`latest` 跟随最新稳定 Release；`0.11.0` 是固定版本，还会提供 `0.11`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
+`latest` 跟随最新稳定 Release；`0.12.0` 是固定版本，还会提供 `0.12`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
 
 ```bash
 docker compose up -d
 # 固定某个版本：
-HAPPY_PINYIN_TAG=0.11.0 docker compose up -d
+HAPPY_PINYIN_TAG=0.12.0 docker compose up -d
 
 docker compose down   # 停止并移除容器
 ```
