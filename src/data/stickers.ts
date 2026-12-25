@@ -25,7 +25,7 @@ export const ALL_STICKERS: Sticker[] = [
   { id: 'sticker-workshop-4', name: '拼读专家', emoji: '🎯', level: 4, zoneId: 'workshop' },
   { id: 'sticker-workshop-5', name: '拼读大师', emoji: '👑', level: 5, zoneId: 'workshop' },
 
-  // Typing Zone (5 stickers)
+  // Typing Zone (9 stickers)
   { id: 'sticker-typing-1', name: '键盘新手', emoji: '⌨️', level: 1, zoneId: 'typing' },
   { id: 'sticker-typing-2', name: '声母达人', emoji: '🅱️', level: 2, zoneId: 'typing' },
   { id: 'sticker-typing-3', name: '韵母高手', emoji: '🎵', level: 3, zoneId: 'typing' },
@@ -33,6 +33,8 @@ export const ALL_STICKERS: Sticker[] = [
   { id: 'sticker-typing-5', name: '打字大师', emoji: '🏆', level: 5, zoneId: 'typing' },
   { id: 'sticker-typing-6', name: '声调小能手', emoji: '🎵', level: 6, zoneId: 'typing' },
   { id: 'sticker-typing-7', name: '声调大明星', emoji: '🎼', level: 7, zoneId: 'typing' },
+  { id: 'sticker-typing-8', name: '苹果神枪手', emoji: '🍎', level: 8, zoneId: 'typing' },
+  { id: 'sticker-typing-9', name: '过河小勇士', emoji: '🐸', level: 9, zoneId: 'typing' },
 
   // Bubble Zone (4 stickers)
   { id: 'sticker-bubble-1', name: '泡泡学徒', emoji: '🫧', level: 1, zoneId: 'bubble' },

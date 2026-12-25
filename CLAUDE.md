@@ -75,6 +75,12 @@ stickers and audio fallback). There is no linter currently configured.
 `pinyinAudio.ts` returns `'ended' | 'failed' | 'cancelled'`; older audio requests are resolved as cancelled so their callbacks cannot start TTS for a new round. `useSpeech.ts` uses a generation guard and falls back to TTS if the local clip fails. `sfxManager.play()` lazily preloads its buffers on the first user gesture.
 
 `syllableChars.ts` maps pinyin syllables to example Chinese characters/words for display and TTS context.
+Typing presentation: `TypingGame.vue` owns the shared input/timing/scoring flow and
+chooses its scene from `GameConfig.typingMode`: the classic `FallingCard` (apple with
+particle blast), `AppleBlastScene` (4 character apples; decoys from
+`buildAppleChoices()` in `typingArcade.ts`), or `FrogRiverScene` (2-row lily-pad
+route where `state.currentRound` moves the frog). The special modes use the same
+10-round engine, 10/6/3 scoring, star thresholds, sticker and storage records.
 
 ### Data Layer
 
@@ -85,6 +91,7 @@ All content is static TypeScript data under `src/data/`:
 - `syllableChars.ts` — tone-marked syllable → example character/words. `REJECTED_TONE_KEYS` holds 56 mismatched entries excluded from the final lookup table; five common readings were restored at the correct tone (`dé/lěng/luán/fǒu/tè`).
 - `zones.ts` — 4 zone configs with unlock requirements
 - `games.ts`, `forestGames.ts`, `workshopGames.ts`, `typingGames.ts`, `bubbleGames.ts` — per-zone game configs
+- `typingGames.ts` — 9 typing games; `typingMode: 'apple'` (`typing-8`, 4 apples with Chinese characters) and `'frog'` (`typing-9`, 10 lily pads + moving frog) share the normal typing round engine, while other configs default to the classic single-card mode
 - `stickers.ts`, `achievements.ts` — reward system definitions
 - `kingdom.ts` — barrel re-export for all kingdom data
 

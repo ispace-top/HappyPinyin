@@ -39,6 +39,7 @@ export interface GameConfig {
   syllablePool?: string[]     // fixed syllable list (spelling), omit for dynamic generation
   finalPool?: PinyinElement[] // finals available for dynamic generation (typing)
   toneRequired?: boolean      // typing: whether tone selection is required
+  typingMode?: 'classic' | 'apple' | 'frog' // typing presentation: classic card, apple orchard, frog river
 }
 
 // ========== Unified Game State ==========

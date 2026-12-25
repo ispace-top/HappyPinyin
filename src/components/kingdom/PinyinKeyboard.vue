@@ -161,4 +161,11 @@ function handleBackspace(event?: MouseEvent) {
   }
   .kb-backspace { max-width: 48px; font-size: 1.2rem; }
 }
+
+@media (max-height: 500px) {
+  .pinyin-keyboard { gap: 3px; padding: 4px 6px; }
+  .kb-row { gap: 3px; }
+  .kb-key { height: 30px; font-size: 0.8rem; border-radius: 6px; }
+  .kb-backspace { font-size: 0.9rem; }
+}
 </style>
