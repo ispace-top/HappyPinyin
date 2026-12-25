@@ -30,6 +30,11 @@ const router = createRouter({
       component: () => import('@/pages/HomePage.vue'),
     },
     {
+      path: '/preview',
+      name: 'preview',
+      component: () => import('@/pages/PreviewPage.vue'),
+    },
+    {
       path: '/browser',
       name: 'browser',
       component: () => import('@/pages/BrowserPage.vue'),
