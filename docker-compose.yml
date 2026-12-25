@@ -1,0 +1,7 @@
+services:
+  happy-pinyin:
+    image: wapedkj/happy-pinyin:${HAPPY_PINYIN_TAG:-latest}
+    container_name: happy-pinyin
+    ports:
+      - "8080:80"
+    restart: unless-stopped

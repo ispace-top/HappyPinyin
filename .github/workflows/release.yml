@@ -56,10 +56,10 @@ jobs:
           git fetch origin main
           git checkout main
           git reset --hard origin/main
-          jq --arg v "${V}" '.version = $v' package.json > package.tmp.json && mv package.tmp.json package.json
+          npm version "${V}" --no-git-tag-version --allow-same-version
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add package.json
+          git add package.json package-lock.json
           git diff --cached --quiet || git commit -m "chore: bump version to ${V}"
           git push origin HEAD:main
 
