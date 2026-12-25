@@ -7,7 +7,7 @@ import FallingCard from '@/components/kingdom/FallingCard.vue'
 import PinyinKeyboard from '@/components/kingdom/PinyinKeyboard.vue'
 import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
-import { getBestChar, getBestEntry } from '@/utils/syllableChars'
+import { getBestChar, getBestEntry, getToneEntry } from '@/utils/syllableChars'
 import { syllableCombinations } from '@/data/syllableCombinations'
 
 const props = defineProps<{
@@ -40,7 +40,11 @@ const targetChar = computed(() => {
   const round = currentRoundData.value
   if (!round?.targetSyllable) return ''
   const decomp = syllableCombinations.find(s => s.syllable === round.targetSyllable)
-  return decomp ? getBestChar(decomp.toneVariants, round.targetSyllable) : round.targetSyllable
+  if (!decomp) return round.targetSyllable
+  if (round.targetTone !== undefined) {
+    return getToneEntry(decomp.toneVariants, round.targetTone)?.char ?? round.targetSyllable
+  }
+  return getBestChar(decomp.toneVariants, round.targetSyllable)
 })
 
 const targetWords = computed(() => {
@@ -48,7 +52,9 @@ const targetWords = computed(() => {
   if (!round?.targetSyllable) return ''
   const decomp = syllableCombinations.find(s => s.syllable === round.targetSyllable)
   if (!decomp) return ''
-  const entry = getBestEntry(decomp.toneVariants)
+  const entry = round.targetTone !== undefined
+    ? getToneEntry(decomp.toneVariants, round.targetTone)
+    : getBestEntry(decomp.toneVariants)
   if (!entry) return ''
   return entry.word1 ? `${entry.word1} · ${entry.word2}` : ''
 })

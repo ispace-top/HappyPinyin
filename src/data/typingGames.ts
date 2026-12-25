@@ -8,7 +8,7 @@ const midInitials = initials.filter(i => ['g','k','h','j','q','x'].includes(i.te
 const hardInitials = initials.filter(i => ['zh','ch','sh','r','z','c','s'].includes(i.text))
 const easyFinals = singleFinals
 const midFinals = compoundFinals.filter(f => ['ai','ei','ao','ou','an','en','ang','eng','ong','er'].includes(f.text))
-const hardFinals = compoundFinals.filter(f => ['ia','ie','iao','iu','ian','in','iang','ing','iong','ua','uo','uai','ui','uan','un','uang','ueng'].includes(f.text.includes('ü') ? f.text : f.text))
+const hardFinals = compoundFinals.filter(f => !midFinals.some(mid => mid.text === f.text))
 
 export const TYPING_GAMES: GameConfig[] = [
   {

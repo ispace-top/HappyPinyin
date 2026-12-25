@@ -6,16 +6,21 @@ const props = defineProps<{
   text: string
   disabled?: boolean
   subtle?: boolean
+  customAction?: boolean
 }>()
 
+const emit = defineEmits<{ click: [] }>()
 const { speak, isSpeaking, isSupported } = useSpeech()
 
 const speaking = computed(() => isSpeaking(props.text))
 
 function handleClick() {
-  if (!props.disabled) {
-    speak(props.text, { rate: 0.6 })
+  if (props.disabled) return
+  if (props.customAction) {
+    emit('click')
+    return
   }
+  speak(props.text, { rate: 0.6 })
 }
 </script>
 
@@ -25,6 +30,7 @@ function handleClick() {
     :class="{ speaking, disabled: disabled || !isSupported, subtle }"
     :disabled="disabled || !isSupported"
     :title="isSupported ? '点击发音' : '您的浏览器不支持语音'"
+    :aria-label="isSupported ? '播放发音' : '浏览器不支持语音'"
     @click.stop="handleClick"
   >
     <span class="speaker-icon">{{ isSupported ? (speaking ? '🔊' : '🔈') : '🔇' }}</span>

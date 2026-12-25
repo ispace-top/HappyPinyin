@@ -8,7 +8,7 @@ import { shuffle, pickRandom, pickDistractors, calculateScore, calculateComboBon
 import { initials } from '@/data/initials'
 import { singleFinals, compoundFinals } from '@/data/finals'
 import { syllableCombinations } from '@/data/syllableCombinations'
-import { getBestSpeech } from '@/utils/syllableChars'
+import { getBestSpeech, getSyllableInfo, getToneSpeech } from '@/utils/syllableChars'
 import { getAvailableMedials, medialDisplay } from '@/utils/pinyinFilter'
 
 interface RoundData {
@@ -42,6 +42,11 @@ function createInitialState(): KingdomGameState {
 
 function findSyllableDecomp(syllable: string): SyllableComponent | undefined {
   return syllableCombinations.find(s => s.syllable === syllable)
+}
+
+export function normalizeTypingText(text: string): string {
+  // 允许用键盘上的 v 代表 ü（nü/lü 也常写作 nv/lv）。
+  return text.trim().toLowerCase().replace(/v/g, 'ü')
 }
 
 function generateRecognitionRounds(config: GameConfig): RoundData[] {
@@ -119,8 +124,16 @@ function generateSyllableRounds(config: GameConfig): RoundData[] {
     }
 
     const targetInitial = initials.find(ini => ini.text === decomp!.initial)
-    const targetFinal = allFinals.find(f => f.text === decomp!.final)
+    // A fixed syllablePool is the curated content for that level. finalPool is
+    // for dynamic generation/distractors, and must not silently make those
+    // explicitly listed target syllables impossible to show.
+    const targetFinal = [...singleFinals, ...compoundFinals].find(f => f.text === decomp!.final)
     if (!targetInitial || !targetFinal) continue
+    const validToneIndices = [0, 1, 2, 3].filter(
+      index => getSyllableInfo(decomp!.toneVariants[index] ?? '') !== null
+    )
+    // 没有例字/发音数据的音节不能成为看字拼音的题目（如 seng、nou）。
+    if (validToneIndices.length === 0) continue
 
     // Initial options from pool + ensure target is included
     const initOptsFromPool = config.pool.filter(p => p.id !== targetInitial.id)
@@ -149,7 +162,7 @@ function generateSyllableRounds(config: GameConfig): RoundData[] {
       answeredCorrectly: false,
       clicksThisRound: 0,
       targetSyllable: syllable,
-      targetTone: config.toneRequired ? Math.floor(Math.random() * 4) : undefined,
+      targetTone: config.toneRequired ? pickRandom(validToneIndices, 1)[0]! : undefined,
       initialOptions: initialOpts,
       medialOptions: medialOpts,
       finalOptions: finalOpts,
@@ -220,14 +233,18 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
     // The child hears the character and must figure out the initial+final
     const syllable = round.targetSyllable
     const decomp = findSyllableDecomp(syllable)
-    const charText = decomp ? getBestSpeech(decomp.toneVariants, syllable) : syllable
+    const charText = decomp
+      ? round.targetTone === undefined
+        ? getBestSpeech(decomp.toneVariants, syllable)
+        : getToneSpeech(decomp.toneVariants, round.targetTone, syllable)
+      : syllable
     speechService.speak(charText, { rate: 0.7, pitch: 1.1 })
   } else {
       // For recognition/bubble/typing, play local audio or TTS
       const audioPath = getAudioPath(round.target.category, round.target.text)
       if (audioPath) {
-        playAudio(audioPath).then((success: boolean) => {
-          if (!success) {
+        playAudio(audioPath).then((result) => {
+          if (result === 'failed') {
             speechService.speak(round.target.pronunciation, { rate: 0.7, pitch: 1.1 })
           }
         })
@@ -301,7 +318,7 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
     round.clicksThisRound++
     state.totalClicks++
 
-    const normalized = pinyinText.trim().toLowerCase()
+    const normalized = normalizeTypingText(pinyinText)
     const target = round.targetSyllable.toLowerCase()
 
     if (normalized !== target) {

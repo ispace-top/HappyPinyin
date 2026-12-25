@@ -14,7 +14,7 @@ const appVersion = __APP_VERSION__
     <div class="about-cards">
       <div class="about-card">
         <h2 class="about-card-title"><span class="card-icon">📖</span> 我们的故事</h2>
-        <p>快乐拼音是一个特别的六一儿童节礼物——一位爸爸送给女儿瑶瑶的拼音学习工具。</p>
+        <p>快乐拼音是作者送给女儿的六一儿童节礼物，也是一个拼音学习工具。</p>
         <p>我们希望用温暖的设计和有趣的交互，让每一个孩子都能在快乐中掌握汉语拼音，让学习变成一场愉快的探索之旅。</p>
       </div>
 

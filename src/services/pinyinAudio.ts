@@ -1,36 +1,49 @@
 let currentAudio: HTMLAudioElement | null = null
 const onEndCallbacks: Array<() => void> = []
+let currentPlaybackId = 0
+let cancelCurrent: (() => void) | null = null
 
-export function play(path: string): Promise<boolean> {
+export type AudioPlaybackResult = 'ended' | 'failed' | 'cancelled'
+
+export function play(path: string): Promise<AudioPlaybackResult> {
+  stop()
+  const playbackId = ++currentPlaybackId
   return new Promise((resolve) => {
-    stop()
     const audio = new Audio(path)
     currentAudio = audio
+    let settled = false
+    const finish = (result: AudioPlaybackResult) => {
+      if (settled) return
+      settled = true
+      if (currentAudio === audio) currentAudio = null
+      if (currentPlaybackId === playbackId) cancelCurrent = null
+      resolve(result)
+      if (result === 'ended') {
+        onEndCallbacks.forEach(cb => cb())
+      }
+    }
+    cancelCurrent = () => finish('cancelled')
 
-    audio.onended = () => {
-      if (currentAudio === audio) currentAudio = null
-      onEndCallbacks.forEach(cb => cb())
-      resolve(true)
-    }
-    audio.onerror = () => {
-      if (currentAudio === audio) currentAudio = null
-      resolve(false)
-    }
+    audio.onended = () => finish('ended')
+    audio.onerror = () => finish('failed')
 
     audio.play().catch(() => {
-      if (currentAudio === audio) currentAudio = null
-      resolve(false)
+      finish('failed')
     })
   })
 }
 
 export function stop(): void {
+  const cancel = cancelCurrent
+  cancelCurrent = null
+  currentPlaybackId++
   if (currentAudio) {
     currentAudio.onended = null
     currentAudio.onerror = null
     currentAudio.pause()
     currentAudio = null
   }
+  cancel?.()
 }
 
 export function onEnd(cb: () => void): () => void {

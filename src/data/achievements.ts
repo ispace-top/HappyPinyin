@@ -34,14 +34,14 @@ export const ALL_ACHIEVEMENTS: Achievement[] = [
     name: '打字小能手',
     description: '集齐打字广场所有贴纸',
     icon: '⌨️',
-    condition: { type: 'zone_stickers', zoneId: 'typing', count: 5 },
+    condition: { type: 'zone_stickers', zoneId: 'typing', count: 7 },
   },
   {
     id: 'bubble-stickers',
     name: '泡泡冠军',
     description: '集齐泡泡湖所有贴纸',
     icon: '🫧',
-    condition: { type: 'zone_stickers', zoneId: 'bubble', count: 3 },
+    condition: { type: 'zone_stickers', zoneId: 'bubble', count: 4 },
   },
 
   // Star Milestones

@@ -6,11 +6,11 @@ export const GRADE1A_SYLLABLES: string[] = [
   // 单韵母
   'ba', 'pa', 'ma', 'fa', 'da', 'ta', 'na', 'la',
   'bo', 'po', 'mo', 'fo',
-  'de', 'te', 'ne', 'le',
+  'de', 'te', 'le',
   'bu', 'pu', 'mu', 'fu', 'du', 'tu', 'nu', 'lu',
   // 复韵母
   'bai', 'pai', 'mai', 'dai', 'tai', 'nai', 'lai',
-  'bei', 'pei', 'mei', 'fei', 'dei', 'nei', 'lei',
+  'bei', 'pei', 'mei', 'fei', 'nei', 'lei',
   'bao', 'pao', 'mao', 'dao', 'tao', 'nao', 'lao',
   'ban', 'pan', 'man', 'fan', 'dan', 'tan', 'nan', 'lan',
   'ben', 'pen', 'men', 'fen',
@@ -32,7 +32,6 @@ export const GRADE1B_SYLLABLES: string[] = [
   'zha', 'cha', 'sha',
   'zhe', 'che', 'she', 're',
   'zhu', 'chu', 'shu', 'ru',
-  'zi', 'ci', 'si',
   'zu', 'cu', 'su',
   'zai', 'cai', 'sai',
   'zei',
@@ -41,7 +40,7 @@ export const GRADE1B_SYLLABLES: string[] = [
   'zan', 'can', 'san', 'ran',
   'zen', 'cen', 'sen', 'ren',
   'zang', 'cang', 'sang', 'rang',
-  'zeng', 'ceng', 'seng', 'reng',
+  'zeng', 'ceng', 'reng',
   'zhai', 'chai', 'shai',
   'zhao', 'chao', 'shao',
   'zhou', 'chou', 'shou',
@@ -57,7 +56,7 @@ export const GRADE1B_SYLLABLES: string[] = [
   'geng', 'keng', 'heng',
   'gai', 'kai', 'hai',
   'gei', 'hei',
-  'dou', 'tou', 'nou', 'lou',
+  'dou', 'tou', 'lou',
   // 三拼
   'bie', 'pie', 'mie', 'die', 'tie', 'nie', 'lie',
   'biao','piao','miao','diao','tiao','niao','liao',
@@ -87,7 +86,7 @@ export const GRADE2A_SYLLABLES: string[] = [
   'jun', 'qun', 'xun',
   // 鼻韵母
   'nong','long','gong','kong','hong','zong','cong','song','rong',
-  'yang','wang',
+  'wang',
   'wai', 'wei',
   'wan', 'wen', 'weng',
   'yue', 'yun', 'yuan',
@@ -95,19 +94,17 @@ export const GRADE2A_SYLLABLES: string[] = [
   // 整体认读
   'wu', 'yi', 'yu', 'ye', 'ya',
   'wa', 'wo',
-  'er',
   'miu', 'diu', 'niu', 'liu',
-  'guai','kuai','huai','zhuai',
+  'guai','kuai','huai',
 ]
 
 // 二年级下册 — 全覆盖，排除高年级生僻字
 export const GRADE2B_SYLLABLES: string[] = [
   ...GRADE2A_SYLLABLES,
-  'nve', 'lve',
+  'nüe', 'lüe',
   'cuan','suan','ruan','zuan',
   'cun', 'sun', 'run', 'zun',
   'chui', 'shui', 'rui', 'zui', 'cui', 'sui',
-  'chun', 'shun', 'run',
-  'ri', 're',
-  'nve', 'lve',
+  'chun', 'shun',
+  'ri',
 ]

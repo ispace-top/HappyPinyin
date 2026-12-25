@@ -49,6 +49,14 @@ class SFXManager {
   play(id: SfxId): void {
     const ctx = this.getContext()
     if (!ctx) return
+    // Generate the buffers on the first user gesture. They are not created
+    // anywhere else, so calling play() before preloadAll() used to stay silent.
+    if (!this.loaded) {
+      void this.preloadAll().then(() => {
+        if (this.loaded) this.play(id)
+      })
+      return
+    }
     const buffer = this.buffers.get(id)
     if (!buffer) return
     try {

@@ -67,12 +67,12 @@ const resultCharInfo = computed(() => {
 function handleInitialSelect(item: typeof initialItems.value[number]) {
   dispatch({ type: 'SELECT_INITIAL', initial: item.value })
   if (!shouldAutoSpeak()) return
+  const initEl = initials.find(i => i.text === item.value)
   const audioPath = getAudioPath('initial', item.value)
   if (audioPath) {
-    playAudio(audioPath)
-  } else {
-    const initEl = initials.find(i => i.text === item.value)
-    if (initEl) speak(initEl.pronunciation, { rate: 0.5 })
+    playAudio(audioPath, initEl?.pronunciation, { rate: 0.5 })
+  } else if (initEl) {
+    speak(initEl.pronunciation, { rate: 0.5 })
   }
 }
 
@@ -82,7 +82,7 @@ function handleMedialSelect(medial: string | null) {
   const displayText = medialDisplay(medial)
   const audioPath = getAudioPath('final', displayText)
   if (audioPath) {
-    playAudio(audioPath)
+    playAudio(audioPath, pinyinToSpeech(displayText), { rate: 0.5 })
   } else {
     speak(pinyinToSpeech(displayText), { rate: 0.5 })
   }
@@ -93,7 +93,7 @@ function handleFinalSelect(element: PinyinElement) {
   if (!shouldAutoSpeak()) return
   const audioPath = getAudioPath('final', element.text)
   if (audioPath) {
-    playAudio(audioPath)
+    playAudio(audioPath, pinyinToSpeech(finalDisplay(element.text, state.selectedMedial)), { rate: 0.5 })
   } else {
     speak(pinyinToSpeech(finalDisplay(element.text, state.selectedMedial)), { rate: 0.5 })
   }
@@ -101,9 +101,6 @@ function handleFinalSelect(element: PinyinElement) {
 
 function handleToneSelect(tone: number) {
   dispatch({ type: 'SELECT_TONE', tone })
-  if (!shouldAutoSpeak()) return
-  const toneNames: Record<number, string> = { 1: '一声', 2: '二声', 3: '三声', 4: '四声' }
-  speak(toneNames[tone] ?? '', { rate: 0.5 })
 }
 
 watch(() => state.step, (newStep) => {
@@ -247,7 +244,7 @@ const initialItems = computed(() =>
         }"
       >
         <template #result-actions>
-          <AudioButton :text="resultSpeakAnchor" @click="speakResult" />
+          <AudioButton :text="resultSpeakAnchor" custom-action @click="speakResult" />
         </template>
       </PinyinCard>
 

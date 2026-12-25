@@ -1,4 +1,5 @@
 import { syllableCombinations } from '@/data/syllableCombinations'
+import { getSyllableInfo } from '@/utils/syllableChars'
 
 /**
  * Replace Latin pinyin letters in text with Chinese characters
@@ -44,7 +45,10 @@ export function pinyinToSpeech(text: string): string {
     ['i', '衣'], ['u', '乌'],
   ]
   let result = text
-  for (const [letter, char] of replacements) {
+  // Longest-first regardless of the order entries were written above.
+  // This prevents e.g. "yin" from becoming "yi" + "n" (衣呢) before "yin" is replaced.
+  const ordered = [...replacements].sort(([a], [b]) => b.length - a.length)
+  for (const [letter, char] of ordered) {
     result = result.replace(new RegExp(letter, 'g'), char)
   }
   return result
@@ -68,6 +72,14 @@ export function getAvailableFinals(initial: string, medial: string | null): stri
     .filter(s => s.initial === initial && s.medial === medial)
     .map(s => s.final)
   return [...new Set(finals)].sort()
+}
+
+export function getAvailableTones(initial: string, medial: string | null, final: string): number[] {
+  const match = syllableCombinations.find(
+    s => s.initial === initial && s.medial === medial && s.final === final
+  )
+  if (!match) return []
+  return [1, 2, 3, 4].filter(tone => getSyllableInfo(match.toneVariants[tone - 1] ?? '') !== null)
 }
 
 export function getResultSyllable(

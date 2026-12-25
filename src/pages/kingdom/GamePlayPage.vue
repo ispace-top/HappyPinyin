@@ -17,6 +17,7 @@ const router = useRouter()
 const gameId = route.params.gameId as string
 const gameConfig = computed(() => getGameById(gameId) ?? null)
 const zone = computed(() => ZONES.find(z => z.id === gameConfig.value?.zoneId))
+const earnedSticker = computed(() => getStickerForGame(gameId))
 
 const engine = useKingdomGameEngine(gameConfig)
 
@@ -64,11 +65,8 @@ watch(() => engine.state.phase, (phase) => {
       engine.stickerGrade.value
     )
     // Unlock sticker if earned
-    if (engine.stickerGrade.value) {
-      const sticker = getStickerForGame(gameId)
-      if (sticker) {
-        unlockSticker(sticker.id)
-      }
+    if (engine.stickerGrade.value && earnedSticker.value) {
+      unlockSticker(earnedSticker.value.id)
     }
     // Check for newly earned achievements
     checkAndUnlockAchievements()
@@ -131,9 +129,9 @@ handleStart()
 
           <StarRating :stars="engine.stars.value" size="lg" />
 
-          <div v-if="engine.stickerGrade.value" class="sticker-award" :class="`grade-${engine.stickerGrade.value}`">
-            <span class="sticker-emoji">{{ gameConfig.emoji }}</span>
-            <span class="sticker-name">获得贴纸: {{ gameConfig.name }}!</span>
+          <div v-if="engine.stickerGrade.value && earnedSticker" class="sticker-award" :class="`grade-${engine.stickerGrade.value}`">
+            <span class="sticker-emoji">{{ earnedSticker.emoji }}</span>
+            <span class="sticker-name">获得贴纸: {{ earnedSticker.name }}!</span>
           </div>
 
           <div class="stats">

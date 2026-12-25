@@ -9,7 +9,7 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
       <div class="hero-text">
         <h1 class="hero-title">快乐拼音</h1>
         <p class="hero-subtitle">声母 · 韵母 · 整体认读音节</p>
-        <p class="hero-dedication">💕 为瑶瑶定制的六一礼物</p>
+        <p class="hero-dedication">💕 作者送给女儿的六一儿童节礼物</p>
       </div>
     </section>
 

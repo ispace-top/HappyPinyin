@@ -8,9 +8,10 @@ import { sfxManager } from '@/utils/sfxManager'
 import { getBestChar, getBestEntry } from '@/utils/syllableChars'
 import { syllableCombinations } from '@/data/syllableCombinations'
 import { play as playAudio, getAudioPath } from '@/services/pinyinAudio'
+import { formatResultSyllable } from '@/utils/toneMark'
 
 function tapPlay(path: string | null) {
-  if (path) new Audio(path).play()
+  if (path) void playAudio(path)
 }
 
 const props = defineProps<{
@@ -90,37 +91,41 @@ function handleSelectFinal(id: string) {
   checkIfComplete()
 }
 
-function playSpellingResult(initId: string, medialId: string | null, finalId: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    const round = currentRoundData.value
-    if (!round) { resolve(false); return }
+async function playSpellingResult(initId: string, medialId: string | null, finalId: string): Promise<boolean> {
+  const round = currentRoundData.value
+  if (!round) return false
 
-    const initElem = round.initialOptions?.find(o => o.id === initId)
-    const finalElem = round.finalOptions?.find(o => o.id === finalId)
-    if (!initElem || !finalElem) { resolve(false); return }
+  const initElem = round.initialOptions?.find(o => o.id === initId)
+  const finalElem = round.finalOptions?.find(o => o.id === finalId)
+  if (!initElem || !finalElem) return false
 
-    const initPath = getAudioPath('initial', initElem.text)
-    const finalPath = getAudioPath('final', finalElem.text)
+  const medialElem = medialId && medialId !== 'medial-none'
+    ? round.medialOptions?.find(m => m.id === medialId)
+    : undefined
 
-    // Build the combined syllable and find its Chinese character for TTS
-    const medialText = medialId && round.medialOptions
-      ? (round.medialOptions.find(m => m.id === medialId)?.text ?? '')
-      : ''
-    const combined = initElem.text + medialText + finalElem.text
-    const decomp = syllableCombinations.find(s => s.syllable === combined)
-    const charText = decomp ? getBestChar(decomp.toneVariants, combined) : combined
+  // 选项上的介母写成 ü，但 j/q/x/y 后应写 u（如 q+ü+an → quan）。
+  const combined = formatResultSyllable(
+    initElem.text + (medialElem?.text ?? '') + finalElem.text
+  )
+  const decomp = syllableCombinations.find(s => s.syllable === combined)
+  const charText = decomp ? getBestChar(decomp.toneVariants, combined) : combined
 
-    const playChain = initPath && finalPath
-      ? playAudio(initPath).then((ok) => ok ? playAudio(finalPath) : Promise.resolve(false))
-      : Promise.resolve(false)
+  const audioPaths = [
+    getAudioPath('initial', initElem.text),
+    medialElem ? getAudioPath('final', medialElem.text) : null,
+    getAudioPath('final', finalElem.text),
+  ].filter((path): path is string => path !== null)
 
-    playChain.then(() => {
-      // After initial + final audio, speak the character
-      speechService.speak(charText, { rate: 0.7, pitch: 1.1 })
-      // Resolve after a short delay for TTS to start
-      setTimeout(() => resolve(true), 300)
-    })
-  })
+  for (const path of audioPaths) {
+    const result = await playAudio(path)
+    if (result === 'cancelled') return false
+    if (result === 'failed') break
+  }
+
+  // After the sound-by-sound demo, speak the resulting character.
+  speechService.speak(charText, { rate: 0.7, pitch: 1.1 })
+  await new Promise(resolve => setTimeout(resolve, 300))
+  return true
 }
 
 function checkIfComplete() {

@@ -10,6 +10,7 @@ class SpeechService {
   private voice: SpeechSynthesisVoice | null
   private speaking = false
   private queue: Array<{ text: string; options: SpeechOptions }> = []
+  private session = 0
 
   constructor() {
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null
@@ -56,6 +57,7 @@ class SpeechService {
   private speakNow(text: string, options?: SpeechOptions): void {
     if (!this.synth) return
     const utterance = new SpeechSynthesisUtterance(text)
+    const session = this.session
     utterance.voice = this.voice
     utterance.rate = options?.rate ?? 0.7
     utterance.pitch = options?.pitch ?? 1.0
@@ -63,22 +65,21 @@ class SpeechService {
     utterance.lang = options?.lang ?? 'zh-CN'
 
     utterance.onend = () => {
+      // A cancelled utterance can still report `end`/`error` asynchronously.
+      // It must not change the state of a newer utterance.
+      if (session !== this.session) return
       this.speaking = false
       this.processQueue()
-      // If queue is also empty, fire end callbacks
-      if (this.queue.length === 0 && !this.speaking) {
-        this.onEndCallbacks.forEach(cb => cb())
-      }
+      this.notifyIfIdle()
     }
     utterance.onerror = (event) => {
+      if (session !== this.session) return
       if (event.error !== 'interrupted') {
         console.warn('SpeechSynthesis error:', event.error)
       }
       this.speaking = false
       this.processQueue()
-      if (this.queue.length === 0 && !this.speaking) {
-        this.onEndCallbacks.forEach(cb => cb())
-      }
+      this.notifyIfIdle()
     }
 
     this.speaking = true
@@ -90,12 +91,22 @@ class SpeechService {
     if (next) this.speakNow(next.text, next.options)
   }
 
+  private notifyIfIdle(): void {
+    if (this.queue.length === 0 && !this.speaking) {
+      const callbacks = this.onEndCallbacks
+      this.onEndCallbacks = []
+      callbacks.forEach(cb => cb())
+    }
+  }
+
   stop(): void {
+    this.session++
     if (this.synth) {
       this.synth.cancel()
     }
     this.speaking = false
     this.queue = []
+    this.onEndCallbacks = []
   }
 }
 

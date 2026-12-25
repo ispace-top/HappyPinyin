@@ -781,6 +781,29 @@ const SYLLABLE_DATA_4: Record<string, [string, string, string]> = {
 // Merge all
 const ALL_SYLLABLE_DATA: Record<string, [string, string, string]> = { ...SYLLABLE_DATA, ...SYLLABLE_DATA_2, ...SYLLABLE_DATA_3, ...SYLLABLE_DATA_4 }
 
+// 2026-12 校对：下面这些条目的例字读音与键上的声调不符（例如 bū → 不、xuán → 选）。
+// 暂不展示未经确认的示例，避免拼读构建器把错误声调当成可用选项。
+// 如需恢复，请先按《现代汉语词典》或教材逐条确认，不要凭基础音节自动补字。
+const REJECTED_TONE_KEYS = new Set([
+  'bū', 'dē', 'nāo', 'léng', 'xuán', 'chǎi', 'chài', 'yuān', 'lāi', 'lān',
+  'liā', 'liān', 'liāng', 'lǖ', 'luān', 'lüē', 'nǖ', 'nüē', 'nāi', 'nē',
+  'niāng', 'niāo', 'nīng', 'nōng', 'nū', 'māng', 'mē', 'miān', 'mīn', 'mīng',
+  'miū', 'mū', 'fō', 'fōu', 'tē', 'tēng', 'gūn', 'kāo', 'kuō', 'hēn',
+  'zhūn', 'rān', 'rāo', 'rē', 'rēn', 'rōng', 'rōu', 'rū', 'ruān', 'ruō',
+  'zē', 'zōu', 'cē', 'cēng', 'cōu', 'sē',
+])
+
+for (const key of REJECTED_TONE_KEYS) delete ALL_SYLLABLE_DATA[key]
+
+// 被剔除的错调条目里，下面五个字只是标错了声调；把常用读音补到正确的位置。
+Object.assign(ALL_SYLLABLE_DATA, {
+  'dé': ['得', '得到', '获得'],
+  'lěng': ['冷', '寒冷', '冷静'],
+  'luán': ['峦', '山峦', '峰峦'],
+  'fǒu': ['否', '否定', '否则'],
+  'tè': ['特', '特别', '特殊'],
+})
+
 /**
  * Get [character, word1, word2] for a tone-marked pinyin syllable.
  */
@@ -850,5 +873,30 @@ export function getBestSpeech(toneVariants: readonly [string, string, string, st
       return [char, w1, w2].filter(Boolean).join('，')
     }
   }
+  return fallback
+}
+
+/** Get the example entry for a specific toneVariants index (0–3). */
+export function getToneEntry(
+  toneVariants: readonly [string, string, string, string],
+  toneIndex: number
+): { char: string; word1: string; word2: string } | null {
+  const variant = toneVariants[toneIndex]
+  const entry = variant ? getSyllableInfo(variant) : null
+  return entry ? { char: entry[0], word1: entry[1], word2: entry[2] } : null
+}
+
+/** Like getBestSpeech, but for the tone the round actually asks the child to choose. */
+export function getToneSpeech(
+  toneVariants: readonly [string, string, string, string],
+  toneIndex: number,
+  fallback: string
+): string {
+  const variant = toneVariants[toneIndex]
+  if (!variant) return fallback
+  const hint = SPEECH_HINTS[variant]
+  if (hint) return hint
+  const entry = getSyllableInfo(variant)
+  if (entry) return entry.filter(Boolean).join('，')
   return fallback
 }
