@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ALL_GAMES } from '@/data/games'
 import { ALL_ACHIEVEMENTS } from '@/data/achievements'
 import { ALL_STICKERS, getStickerForGame, getStickersByZone } from '@/data/stickers'
-import { getZoneStars, loadKingdomData } from '@/utils/kingdomStorage'
+import { getTotalBestScore, getZoneStars, loadKingdomData, updateGameProgress } from '@/utils/kingdomStorage'
 
 class MemoryStorage implements Storage {
   private items = new Map<string, string>()
@@ -84,5 +84,14 @@ describe('sticker mapping', () => {
     const bubble = ALL_ACHIEVEMENTS.find(item => item.id === 'bubble-stickers')!
     expect(typing.condition).toMatchObject({ type: 'zone_stickers', count: getStickersByZone('typing').length })
     expect(bubble.condition).toMatchObject({ type: 'zone_stickers', count: getStickersByZone('bubble').length })
+  })
+})
+
+describe('global score summary', () => {
+  it('sums only each game best score, not every retry', () => {
+    updateGameProgress('forest-init-1', 80, 2, 'silver')
+    updateGameProgress('forest-init-1', 70, 1, 'bronze')
+    updateGameProgress('bubble-1', 120, 3, 'gold')
+    expect(getTotalBestScore()).toBe(200)
   })
 })

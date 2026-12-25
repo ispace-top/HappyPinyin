@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, watch, ref, nextTick } from 'vue'
+import { computed, watch, ref, nextTick, onBeforeUnmount } from 'vue'
 import type { GameConfig } from '@/types/kingdom'
 import type { useKingdomGameEngine } from '@/composables/useKingdomGameEngine'
+import GameFeedbackToast from '@/components/game/GameFeedbackToast.vue'
 import ProgressBar from '@/components/game/ProgressBar.vue'
+import GameScoreBar from '@/components/game/GameScoreBar.vue'
 import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
 import { getBestChar, getBestEntry } from '@/utils/syllableChars'
@@ -35,6 +37,9 @@ const selectedFinal = ref<string | null>(null)
 const feedbackState = ref<'idle' | 'correct' | 'wrong'>('idle')
 const feedbackActive = ref(false)
 const roundTransitioning = ref(false)
+let alive = true
+
+onBeforeUnmount(() => { alive = false })
 
 // Whether the current round has a medial (三拼音节)
 const hasMedial = computed(() => {
@@ -117,7 +122,9 @@ async function playSpellingResult(initId: string, medialId: string | null, final
   ].filter((path): path is string => path !== null)
 
   for (const path of audioPaths) {
+    if (!alive) return false
     const result = await playAudio(path)
+    if (!alive) return false
     if (result === 'cancelled') return false
     if (result === 'failed') break
   }
@@ -125,7 +132,7 @@ async function playSpellingResult(initId: string, medialId: string | null, final
   // After the sound-by-sound demo, speak the resulting character.
   speechService.speak(charText, { rate: 0.7, pitch: 1.1 })
   await new Promise(resolve => setTimeout(resolve, 300))
-  return true
+  return alive
 }
 
 function checkIfComplete() {
@@ -139,7 +146,9 @@ function checkIfComplete() {
 
   // Pause briefly, then play combined result, THEN check
   setTimeout(async () => {
+    if (!alive) return
     await playSpellingResult(initId, medialId, finalId)
+    if (!alive) return
 
     // Now check correctness after spelling audio finishes
     const result = props.engine.checkSpelling(initId, medialId, finalId)
@@ -148,10 +157,12 @@ function checkIfComplete() {
       feedbackState.value = 'correct'
       sfxManager.play('pop-correct')
       setTimeout(() => {
+        if (!alive) return
         feedbackActive.value = false
         feedbackState.value = 'idle'
         roundTransitioning.value = true
         setTimeout(() => {
+          if (!alive) return
           roundTransitioning.value = false
           selectedInitial.value = null
           selectedFinal.value = null
@@ -167,6 +178,7 @@ function checkIfComplete() {
       feedbackState.value = 'wrong'
       sfxManager.play('pop-wrong')
       setTimeout(() => {
+        if (!alive) return
         feedbackActive.value = false
         feedbackState.value = 'idle'
         selectedInitial.value = null
@@ -192,6 +204,12 @@ watch(() => state.currentRound, () => {
 
 <template>
   <div class="spelling-game" :class="{ feedback: feedbackActive }">
+    <GameFeedbackToast
+      :kind="feedbackState === 'idle' ? null : feedbackState"
+      :score="state.score"
+      :points="state.lastScoreGain"
+      :combo="state.combo"
+    />
     <div v-if="!speechSupported" class="tts-warning">
       ⚠️ 你的浏览器不支持语音功能
     </div>
@@ -301,10 +319,7 @@ watch(() => state.currentRound, () => {
       </div>
     </div>
 
-    <div class="score-hud">
-      <span class="score">得分: {{ state.score }}</span>
-      <span v-if="state.combo >= 2" class="combo">连击: x{{ state.combo }}</span>
-    </div>
+    <GameScoreBar :score="state.score" :combo="state.combo" />
   </div>
 </template>
 
@@ -555,25 +570,6 @@ watch(() => state.currentRound, () => {
   60% { transform: translateX(4px); }
   75% { transform: translateX(-2px); }
   90% { transform: translateX(2px); }
-}
-
-.score-hud {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #333);
-}
-
-.combo {
-  color: var(--color-brand-orange, #FF8C42);
-  animation: pulse 0.5s ease-in-out;
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
 }
 
 @media (max-width: 400px) {

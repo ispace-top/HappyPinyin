@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, watch, ref, nextTick } from 'vue'
+import { computed, watch, ref, nextTick, onBeforeUnmount } from 'vue'
 import type { GameConfig } from '@/types/kingdom'
 import type { useKingdomGameEngine } from '@/composables/useKingdomGameEngine'
 import BubbleItem from '@/components/game/BubbleItem.vue'
+import GameFeedbackToast from '@/components/game/GameFeedbackToast.vue'
 import ProgressBar from '@/components/game/ProgressBar.vue'
+import GameScoreBar from '@/components/game/GameScoreBar.vue'
 import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
 
@@ -30,8 +32,11 @@ function getBubbleColor(index: number) { return BUBBLE_COLORS[index % BUBBLE_COL
 
 const itemStates = ref<Record<string, 'idle' | 'correct-pop' | 'wrong-bounce'>>({})
 const feedbackActive = ref(false)
+const feedbackKind = ref<'correct' | 'wrong' | null>(null)
 const roundTransitioning = ref(false)
-const scoreBump = ref(false)
+let alive = true
+
+onBeforeUnmount(() => { alive = false })
 
 function resetItemStates() {
   const round = currentRoundData.value
@@ -49,13 +54,15 @@ function handleSelect(elementId: string) {
   if (result === 'correct') {
     itemStates.value[elementId] = 'correct-pop'
     feedbackActive.value = true
+    feedbackKind.value = 'correct'
     sfxManager.play('pop-correct')
-    scoreBump.value = true
-    setTimeout(() => { scoreBump.value = false }, 350)
     setTimeout(() => {
+      if (!alive) return
       feedbackActive.value = false
+      feedbackKind.value = null
       roundTransitioning.value = true
       setTimeout(() => {
+        if (!alive) return
         roundTransitioning.value = false
         const hasMore = props.engine.nextRound()
         if (!hasMore) {
@@ -71,9 +78,12 @@ function handleSelect(elementId: string) {
   } else {
     itemStates.value[elementId] = 'wrong-bounce'
     feedbackActive.value = true
+    feedbackKind.value = 'wrong'
     sfxManager.play('pop-wrong')
     setTimeout(() => {
+      if (!alive) return
       feedbackActive.value = false
+      feedbackKind.value = null
       if (itemStates.value[elementId] === 'wrong-bounce') {
         itemStates.value[elementId] = 'idle'
       }
@@ -92,6 +102,12 @@ watch(() => state.currentRound, () => {
 
 <template>
   <div class="gameplay">
+    <GameFeedbackToast
+      :kind="feedbackKind"
+      :score="state.score"
+      :points="state.lastScoreGain"
+      :combo="state.combo"
+    />
     <div v-if="!speechSupported" class="tts-warning">
       ⚠️ 你的浏览器不支持语音功能，请在爸爸妈妈的帮助下使用 Chrome 或 Edge 浏览器打开
     </div>
@@ -152,10 +168,7 @@ watch(() => state.currentRound, () => {
       </button>
     </div>
 
-    <div class="score-hud">
-      <span class="score" :class="{ bump: scoreBump }">得分: {{ state.score }}</span>
-      <span v-if="state.combo >= 2" class="combo">连击: x{{ state.combo }}</span>
-    </div>
+    <GameScoreBar :score="state.score" :combo="state.combo" />
   </div>
 </template>
 
@@ -354,35 +367,6 @@ watch(() => state.currentRound, () => {
 
 .grid-4 { grid-template-columns: repeat(2, 1fr); }
 .grid-5, .grid-6 { grid-template-columns: repeat(3, 1fr); }
-
-.score-hud {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #333);
-}
-
-.score.bump {
-  animation: score-pop 0.35s cubic-bezier(0.34,1.56,0.64,1);
-}
-
-.combo {
-  color: var(--color-brand-orange, #FF8C42);
-  animation: pulse 0.5s ease-in-out;
-}
-
-@keyframes score-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.3); color: var(--color-brand-orange, #FF8C42); }
-  100% { transform: scale(1); }
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-}
 
 @media (min-width: 600px) {
   .bubble-grid { max-width: 600px; }

@@ -7,6 +7,7 @@ import {
   useKingdomGameEngine,
 } from '@/composables/useKingdomGameEngine'
 import { getSyllableInfo, getToneEntry, getToneSpeech } from '@/utils/syllableChars'
+import { calculateScoreAward } from '@/utils/scoring'
 
 describe('generated game rounds', () => {
   for (const config of ALL_GAMES) {
@@ -59,5 +60,44 @@ describe('typing pool integrity', () => {
         expect(decomp!.toneVariants.some(variant => getSyllableInfo(variant)), `${config.id}:${syllable}`).toBe(true)
       }
     }
+  })
+})
+
+describe('unified score accounting', () => {
+  it('keeps total, base and combo points consistent across a perfect game', () => {
+    const engine = useKingdomGameEngine(ref(ALL_GAMES[0]!))
+    engine.startGame()
+    engine.state.phase = 'playing'
+
+    for (let index = 0; index < engine.state.rounds.length; index++) {
+      const round = engine.currentRoundData.value!
+      const before = engine.state.score
+      expect(engine.selectAnswer(round.target.id)).toBe('correct')
+      expect(engine.state.score - before).toBe(calculateScoreAward(1, engine.state.combo).total)
+      expect(engine.state.lastScoreGain).toBe(engine.state.score - before)
+      engine.nextRound()
+      if (index < engine.state.rounds.length - 1) engine.state.phase = 'playing'
+    }
+
+    expect(engine.state.score).toBe(134)
+    expect(engine.state.baseScore).toBe(100)
+    expect(engine.state.comboBonusScore).toBe(34)
+    expect(engine.stars.value).toBe(3)
+  })
+
+  it('resets the gain and combo after a wrong answer but keeps the awarded points', () => {
+    const engine = useKingdomGameEngine(ref(ALL_GAMES[0]!))
+    engine.startGame()
+    engine.state.phase = 'playing'
+    const round = engine.currentRoundData.value!
+    const wrong = round.options.find(option => option.id !== round.target.id)!
+
+    expect(engine.selectAnswer(wrong.id)).toBe('wrong')
+    expect(engine.state.combo).toBe(0)
+    expect(engine.state.score).toBe(0)
+    expect(engine.state.lastScoreGain).toBe(0)
+    expect(engine.selectAnswer(round.target.id)).toBe('correct')
+    expect(engine.state.score).toBe(6)
+    expect(engine.state.baseScore).toBe(6)
   })
 })

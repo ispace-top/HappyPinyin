@@ -14,16 +14,20 @@ const ROW_1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p']
 const ROW_2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l']
 const ROW_3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ü']
 
-function append(letter: string) {
+function append(letter: string, event?: MouseEvent) {
   if (props.disabled) return
   emit('update:modelValue', props.modelValue + letter)
+  // Pointer users expect the next keyboard action to go to the game, not to
+  // the just-clicked key (e.g. pressing physical Enter should submit).
+  if (event && event.detail > 0) (event.currentTarget as HTMLElement | null)?.blur()
 }
 
-function handleBackspace() {
+function handleBackspace(event?: MouseEvent) {
   if (props.disabled) return
   if (props.modelValue.length > 0) {
     emit('update:modelValue', props.modelValue.slice(0, -1))
   }
+  if (event && event.detail > 0) (event.currentTarget as HTMLElement | null)?.blur()
 }
 </script>
 
@@ -34,7 +38,7 @@ function handleBackspace() {
         v-for="letter in ROW_1" :key="letter"
         class="kb-key"
         :disabled="props.disabled"
-        @click="append(letter)"
+        @click="append(letter, $event)"
       >{{ letter }}</button>
     </div>
     <div class="kb-row">
@@ -42,7 +46,7 @@ function handleBackspace() {
         v-for="letter in ROW_2" :key="letter"
         class="kb-key"
         :disabled="props.disabled"
-        @click="append(letter)"
+        @click="append(letter, $event)"
       >{{ letter }}</button>
     </div>
     <div class="kb-row">
@@ -50,12 +54,12 @@ function handleBackspace() {
         v-for="letter in ROW_3" :key="letter"
         class="kb-key"
         :disabled="props.disabled"
-        @click="append(letter)"
+        @click="append(letter, $event)"
       >{{ letter }}</button>
       <button
         class="kb-key kb-backspace"
         :disabled="props.disabled || modelValue.length === 0"
-        @click="handleBackspace"
+        @click="handleBackspace($event)"
       >⌫</button>
     </div>
   </div>
@@ -85,10 +89,13 @@ function handleBackspace() {
   display: flex;
   gap: 4px;
   justify-content: center;
+  width: 100%;
 }
 
 .kb-key {
-  min-width: 32px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 38px;
   height: 36px;
   padding: 2px 3px;
   border-radius: 7px;
@@ -122,13 +129,11 @@ function handleBackspace() {
 }
 
 .kb-backspace {
-  min-width: 36px;
   font-size: 1rem;
 }
 
 @media (min-width: 380px) {
   .kb-key {
-    min-width: 34px;
     height: 38px;
     font-size: 0.9rem;
   }
@@ -136,7 +141,6 @@ function handleBackspace() {
 
 @media (min-width: 420px) {
   .kb-key {
-    min-width: 38px;
     height: 42px;
     font-size: 1rem;
   }
@@ -150,11 +154,11 @@ function handleBackspace() {
   }
   .kb-row { gap: 6px; }
   .kb-key {
-    min-width: 46px;
+    max-width: 46px;
     height: 48px;
     font-size: 1.1rem;
     border-radius: 10px;
   }
-  .kb-backspace { min-width: 48px; font-size: 1.2rem; }
+  .kb-backspace { max-width: 48px; font-size: 1.2rem; }
 }
 </style>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, watch, ref, nextTick } from 'vue'
+import { computed, watch, ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import type { GameConfig } from '@/types/kingdom'
 import type { useKingdomGameEngine } from '@/composables/useKingdomGameEngine'
+import GameFeedbackToast from '@/components/game/GameFeedbackToast.vue'
 import ProgressBar from '@/components/game/ProgressBar.vue'
+import GameScoreBar from '@/components/game/GameScoreBar.vue'
 import FallingCard from '@/components/kingdom/FallingCard.vue'
 import PinyinKeyboard from '@/components/kingdom/PinyinKeyboard.vue'
 import { speechService } from '@/services/speechService'
@@ -30,6 +32,7 @@ const feedbackState = ref<'idle' | 'correct' | 'wrong'>('idle')
 const feedbackActive = ref(false)
 const selectedTone = ref<number | null>(null)
 const roundTransitioning = ref(false)
+let alive = true
 
 const TONE_MARKS = ['ˉ', 'ˊ', 'ˇ', 'ˋ']
 const TONE_LABELS = ['一声', '二声', '三声', '四声']
@@ -76,12 +79,14 @@ function handleFire() {
     feedbackState.value = 'correct'
     sfxManager.play('pop-correct')
     setTimeout(() => {
+      if (!alive) return
       feedbackActive.value = false
       feedbackState.value = 'idle'
       typedText.value = ''
       selectedTone.value = null
       roundTransitioning.value = true
       setTimeout(() => {
+        if (!alive) return
         roundTransitioning.value = false
         const hasMore = props.engine.nextRound()
         if (!hasMore) {
@@ -96,6 +101,7 @@ function handleFire() {
     sfxManager.play('pop-wrong')
     vibrateShort()
     setTimeout(() => {
+      if (!alive) return
       feedbackActive.value = false
       feedbackState.value = 'idle'
     }, 800)
@@ -105,6 +111,48 @@ function handleFire() {
 function handleReplay() {
   props.engine.replayAudio()
 }
+
+function handleToneClick(index: number, event: MouseEvent) {
+  selectedTone.value = index
+  if (event.detail > 0) (event.currentTarget as HTMLElement | null)?.blur()
+}
+
+function handleWindowKeydown(event: KeyboardEvent) {
+  const target = event.target
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
+      (target instanceof HTMLElement && target.isContentEditable)) {
+    return
+  }
+  if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return
+
+  if (event.key === 'Backspace') {
+    event.preventDefault()
+    if (feedbackActive.value || roundTransitioning.value) return
+    typedText.value = typedText.value.slice(0, -1)
+    return
+  }
+
+  if (event.key === 'Enter') {
+    // A focused button keeps its normal Enter action; everywhere else Enter submits the answer.
+    if (event.target instanceof HTMLButtonElement) return
+    event.preventDefault()
+    handleFire()
+    return
+  }
+
+  if (feedbackActive.value || roundTransitioning.value) return
+  if (event.key.length === 1 && /^[a-zü]$/i.test(event.key) && typedText.value.length < 12) {
+    event.preventDefault()
+    typedText.value += event.key.toLowerCase()
+    if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', handleWindowKeydown))
+onBeforeUnmount(() => {
+  alive = false
+  window.removeEventListener('keydown', handleWindowKeydown)
+})
 
 watch(() => state.currentRound, () => {
   nextTick(() => {
@@ -118,6 +166,12 @@ watch(() => state.currentRound, () => {
 
 <template>
   <div class="typing-game">
+    <GameFeedbackToast
+      :kind="feedbackState === 'idle' ? null : feedbackState"
+      :score="state.score"
+      :points="state.lastScoreGain"
+      :combo="state.combo"
+    />
     <!-- Top section: fills space above keyboard -->
     <div class="top-section">
       <div v-if="!speechSupported" class="tts-warning">
@@ -127,15 +181,17 @@ watch(() => state.currentRound, () => {
       <div class="hud">
         <div class="panda-area">
           <span class="panda-emoji">🐼</span>
-          <span class="score-text">{{ state.score }} 分</span>
-          <span v-if="state.combo >= 2" class="combo-text">x{{ state.combo }}</span>
         </div>
-        <div class="round-dots">
-          <span v-for="r in state.rounds.length" :key="r" class="dot" :class="{ done: r <= state.currentRound, active: r === state.currentRound + 1 }" />
+        <div class="round-info">
+          <span class="round-text">第 {{ state.currentRound + 1 }} / {{ state.rounds.length }} 题</span>
+          <div class="round-dots">
+            <span v-for="r in state.rounds.length" :key="r" class="dot" :class="{ done: r <= state.currentRound, active: r === state.currentRound + 1 }" />
+          </div>
         </div>
       </div>
 
       <ProgressBar :current="state.currentRound" :total="state.rounds.length" :color="progressColor" />
+      <GameScoreBar :score="state.score" :combo="state.combo" />
 
       <div class="content-area">
         <FallingCard
@@ -153,7 +209,7 @@ watch(() => state.currentRound, () => {
               class="tone-btn"
               :class="{ selected: selectedTone === idx }"
               :disabled="feedbackActive"
-              @click="selectedTone = idx"
+              @click="handleToneClick(idx, $event)"
             >
               <span class="tone-mark">{{ mark }}</span>
               <span class="tone-name">{{ TONE_LABELS[idx] }}</span>
@@ -170,6 +226,7 @@ watch(() => state.currentRound, () => {
           @click="handleFire"
         >🚀 发射!</button>
       </div>
+      <p class="keyboard-hint">⌨️ 电脑键盘可直接输入字母 · Backspace 删除 · Enter 发射</p>
     </div>
 
     <!-- Keyboard pinned to bottom -->
@@ -183,17 +240,34 @@ watch(() => state.currentRound, () => {
 <style scoped>
 .typing-game {
   position: fixed;
-  inset: 0;
+  top: var(--header-height, 56px);
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: grid;
   grid-template-rows: 1fr auto;
   overflow: hidden;
   background: linear-gradient(180deg, #FFF8F0 0%, #FFF0E0 50%, #F0F4FF 100%);
 }
 
+@media (max-width: 767px) {
+  .typing-game {
+    /* Keep the on-screen keyboard above the app's fixed bottom navigation. */
+    bottom: var(--mobile-nav-height, 64px);
+  }
+}
+
 .top-section {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+
+.top-section > * {
+  flex-shrink: 0;
 }
 
 .tts-warning {
@@ -214,6 +288,9 @@ watch(() => state.currentRound, () => {
   align-items: center;
   padding: 4px 12px;
   flex-shrink: 0;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
 .panda-area {
@@ -224,23 +301,19 @@ watch(() => state.currentRound, () => {
 
 .panda-emoji { font-size: 1.2rem; flex-shrink: 0; }
 
-.score-text {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-brand-orange, #FF8C42);
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 8px;
-  padding: 2px 8px;
-}
-
-.combo-text {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #F0C75E;
-  animation: pulse 0.5s ease-in-out;
-}
-
 .round-dots { display: flex; gap: 3px; }
+
+.round-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.round-text {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary, #7F8C8D);
+}
 
 .dot {
   width: 6px;
@@ -255,15 +328,22 @@ watch(() => state.currentRound, () => {
 
 /* Content area */
 .content-area {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 2px 16px;
-  overflow: hidden;
-  min-height: 0;
+  overflow: visible;
+  min-height: 170px;
+}
+
+@media (max-height: 600px) {
+  /* Give the question, tone buttons and submit key room on short screens. */
+  .hud { display: none; }
+  .top-section > .progress-bar { display: none; }
+  .content-area { gap: 4px; }
 }
 
 /* Tone selector */
@@ -303,6 +383,15 @@ watch(() => state.currentRound, () => {
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
+  flex-shrink: 0;
+}
+
+.keyboard-hint {
+  display: none;
+  margin-top: -2px;
+  color: var(--color-text-secondary, #7F8C8D);
+  font-size: 0.7rem;
+  text-align: center;
   flex-shrink: 0;
 }
 
@@ -352,15 +441,14 @@ watch(() => state.currentRound, () => {
   cursor: default;
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-}
-
 @media (min-width: 420px) {
   .fire-btn { min-width: 100px; }
   .typing-preview { font-size: 1.2rem; height: 40px; }
   .fire-btn { height: 40px; }
+}
+
+@media (min-width: 768px) {
+  .keyboard-hint { display: block; }
 }
 
 @media (min-width: 768px) {

@@ -59,6 +59,12 @@ export interface KingdomGameState {
   currentRound: number
   rounds: KingdomRoundData[]
   score: number
+  /** 本题/本局按尝试次数获得的基础分，与 score 同单位 */
+  baseScore: number
+  /** 本局因连续答对累计获得的额外分 */
+  comboBonusScore: number
+  /** 最近一次答对得到的分数；答错或新一轮前为 0，用于即时反馈 */
+  lastScoreGain: number
   combo: number
   maxCombo: number
   correctFirstTry: number

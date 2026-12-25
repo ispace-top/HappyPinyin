@@ -222,6 +222,12 @@ export function getTotalStars(): number {
   return data.totalStars
 }
 
+/** 全部关卡的历史最高分之和，是跨玩法共享的长期“积分”总览。 */
+export function getTotalBestScore(): number {
+  const data = loadKingdomData()
+  return Object.values(data.games).reduce((sum, progress) => sum + progress.highScore, 0)
+}
+
 // ========== Sticker Operations ==========
 
 export function getUnlockedStickers(): string[] {

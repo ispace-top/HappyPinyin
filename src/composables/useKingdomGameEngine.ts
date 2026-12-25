@@ -4,7 +4,8 @@ import type { GameConfig, KingdomGameState, KingdomGamePhase } from '@/types/kin
 import type { SyllableComponent } from '@/types/pinyin'
 import { speechService } from '@/services/speechService'
 import { play as playAudio, stop as stopAudio, getAudioPath } from '@/services/pinyinAudio'
-import { shuffle, pickRandom, pickDistractors, calculateScore, calculateComboBonus, calculateStars, getStickerGrade } from '@/utils/gameUtils'
+import { shuffle, pickRandom, pickDistractors } from '@/utils/gameUtils'
+import { calculateScoreAward, calculateStars, getStickerGrade } from '@/utils/scoring'
 import { initials } from '@/data/initials'
 import { singleFinals, compoundFinals } from '@/data/finals'
 import { syllableCombinations } from '@/data/syllableCombinations'
@@ -32,6 +33,9 @@ function createInitialState(): KingdomGameState {
     currentRound: 0,
     rounds: [],
     score: 0,
+    baseScore: 0,
+    comboBonusScore: 0,
+    lastScoreGain: 0,
     combo: 0,
     maxCombo: 0,
     correctFirstTry: 0,
@@ -265,6 +269,7 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
       return applyCorrectAnswer()
     }
 
+    state.lastScoreGain = 0
     state.combo = 0
     return 'wrong'
   }
@@ -284,6 +289,7 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
 
     // Check initial and final match
     if (correctInitial?.text !== decomp.initial || correctFinal?.text !== decomp.final) {
+      state.lastScoreGain = 0
       state.combo = 0
       return 'wrong'
     }
@@ -293,6 +299,7 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
     if (decomp.medial !== null) {
       const expectedMedialId = decomp.medial === 'v' ? 'medial-v' : `medial-${decomp.medial}`
       if (medialId !== expectedMedialId) {
+        state.lastScoreGain = 0
         state.combo = 0
         return 'wrong'
       }
@@ -300,6 +307,7 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
 
     // If tone is required, check it too
     if (round.targetTone !== undefined && tone !== round.targetTone) {
+      state.lastScoreGain = 0
       state.combo = 0
       return 'wrong'
     }
@@ -322,11 +330,13 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
     const target = round.targetSyllable.toLowerCase()
 
     if (normalized !== target) {
+      state.lastScoreGain = 0
       state.combo = 0
       return 'wrong'
     }
 
     if (round.targetTone !== undefined && tone !== round.targetTone) {
+      state.lastScoreGain = 0
       state.combo = 0
       return 'wrong'
     }
@@ -346,9 +356,11 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
       state.maxCombo = state.combo
     }
 
-    let points = calculateScore(round.clicksThisRound)
-    points += calculateComboBonus(state.combo)
-    state.score += points
+    const award = calculateScoreAward(round.clicksThisRound, state.combo)
+    state.score += award.total
+    state.baseScore += award.base
+    state.comboBonusScore += award.comboBonus
+    state.lastScoreGain = award.total
     state.phase = 'feedback'
     return 'correct'
   }
