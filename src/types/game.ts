@@ -156,15 +156,3 @@ export const ACHIEVEMENT_DEFS: Achievement[] = [
     requiredStickers: ['level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6'],
   },
 ]
-
-// ========== Scoring ==========
-
-export const SCORE_FIRST_TRY = 10
-export const SCORE_SECOND_TRY = 6
-export const SCORE_THIRD_PLUS_TRY = 3
-export const COMBO_BONUS_3 = 3
-export const COMBO_BONUS_6 = 5
-export const STAR_3_THRESHOLD = 100
-export const STAR_2_THRESHOLD = 65
-export const STAR_1_THRESHOLD = 40
-export const ROUNDS_PER_GAME = 10

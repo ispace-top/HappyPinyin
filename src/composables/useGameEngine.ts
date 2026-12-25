@@ -1,7 +1,8 @@
 import { reactive, computed, readonly } from 'vue'
 import type { PinyinElement } from '@/types/pinyin'
 import type { GameState, GamePhase, RoundData, LevelConfig } from '@/types/game'
-import { CONFUSION_GROUPS, SCORE_FIRST_TRY, SCORE_SECOND_TRY, SCORE_THIRD_PLUS_TRY, COMBO_BONUS_3, COMBO_BONUS_6, STAR_3_THRESHOLD, STAR_2_THRESHOLD, STAR_1_THRESHOLD, ROUNDS_PER_GAME } from '@/types/game'
+import { CONFUSION_GROUPS } from '@/types/game'
+import { calculateScoreAward, calculateStars, ROUNDS_PER_GAME } from '@/utils/scoring'
 import { initials } from '@/data/initials'
 import { singleFinals, compoundFinals } from '@/data/finals'
 import { wholeSyllables } from '@/data/wholeSyllables'
@@ -93,12 +94,7 @@ export function useGameEngine() {
     state.rounds[state.currentRound] ?? null,
   )
 
-  const stars = computed(() => {
-    if (state.score >= STAR_3_THRESHOLD) return 3
-    if (state.score >= STAR_2_THRESHOLD) return 2
-    if (state.score >= STAR_1_THRESHOLD) return 1
-    return 0
-  })
+  const stars = computed(() => calculateStars(state.score))
 
   const isLastRound = computed(() => state.currentRound >= ROUNDS_PER_GAME - 1)
 
@@ -155,14 +151,7 @@ export function useGameEngine() {
         state.maxCombo = state.combo
       }
 
-      let points = SCORE_THIRD_PLUS_TRY
-      if (round.clicksThisRound === 1) points = SCORE_FIRST_TRY
-      else if (round.clicksThisRound === 2) points = SCORE_SECOND_TRY
-
-      if (state.combo >= 6) points += COMBO_BONUS_6
-      else if (state.combo >= 3) points += COMBO_BONUS_3
-
-      state.score += points
+      state.score += calculateScoreAward(round.clicksThisRound, state.combo).total
       state.phase = 'feedback'
       return 'correct'
     }

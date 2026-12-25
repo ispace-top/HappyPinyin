@@ -2,10 +2,11 @@
 import { computed } from 'vue'
 import { ZONES } from '@/data/kingdom'
 import ZoneCard from '@/components/kingdom/ZoneCard.vue'
-import { getTotalStars, isZoneUnlocked } from '@/utils/kingdomStorage'
+import { getTotalStars, getTotalBestScore, isZoneUnlocked } from '@/utils/kingdomStorage'
 import type { ZoneId } from '@/types/kingdom'
 
 const totalStars = computed(() => getTotalStars())
+const totalBestScore = computed(() => getTotalBestScore())
 
 function checkZoneUnlocked(zoneId: ZoneId): boolean {
   return isZoneUnlocked(zoneId)
@@ -16,9 +17,17 @@ function checkZoneUnlocked(zoneId: ZoneId): boolean {
   <div class="kingdom-page">
     <div class="kingdom-header">
       <h1 class="kingdom-title">拼音王国</h1>
-      <div class="star-counter">
-        <span class="star-icon">⭐</span>
-        <span class="star-count">{{ totalStars }}</span>
+      <div class="kingdom-stats">
+        <div class="star-counter" aria-label="全部关卡的最佳星星总数">
+          <span class="star-icon">⭐</span>
+          <span class="star-count">{{ totalStars }}</span>
+          <span class="stat-caption">星星</span>
+        </div>
+        <div class="star-counter score-counter" aria-label="全部关卡历史最高分之和">
+          <span class="stat-icon">🏆</span>
+          <span class="star-count">{{ totalBestScore }}</span>
+          <span class="stat-caption">最高分</span>
+        </div>
       </div>
     </div>
 
@@ -65,15 +74,30 @@ function checkZoneUnlocked(zoneId: ZoneId): boolean {
 .star-counter {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   background: white;
   padding: 0.35rem 0.75rem;
   border-radius: 2rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.star-icon {
+.kingdom-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.star-icon,
+.stat-icon {
   font-size: 1.25rem;
+}
+
+.stat-caption {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #7F8C8D);
 }
 
 .star-count {

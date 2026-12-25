@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch, ref, nextTick } from 'vue'
 import type { GameState } from '@/types/game'
-import { ROUNDS_PER_GAME } from '@/types/game'
+import { ROUNDS_PER_GAME } from '@/utils/scoring'
 import type { useGameEngine } from '@/composables/useGameEngine'
 import BubbleItem from './BubbleItem.vue'
 import ProgressBar from './ProgressBar.vue'

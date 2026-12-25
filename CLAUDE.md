@@ -59,7 +59,7 @@ stickers and audio fallback). There is no linter currently configured.
 - Persists to localStorage key `happypinyin_kingdom_data` (version 2) and migrates legacy v1 `levels` 1–4 into `bubble-1`…`bubble-4`. Saved v2 objects are normalized on load (missing fields are filled, stars are recomputed).
 - Zone unlocking is gated by total earned stars across all games.
 
-**Scoring** is shared via `src/utils/gameUtils.ts`: first-try=10pts, second-try=6pts, third+=3pts, combo bonuses at 3 and 6 streak. Stars: ≥100=3⭐, ≥65=2⭐, ≥40=1⭐.
+**Scoring** has one source of truth: `src/utils/scoring.ts`. First-try=10pts, second-try=6pts, third+=3pts, combo bonuses at 3 and 6 streak. Stars: ≥100=3⭐, ≥65=2⭐, ≥40=1⭐ (the perfect 10-round score is 134). Both engines call `calculateScoreAward`/`calculateStars`, not their own constants. `GameScoreBar` (live score/stars/next target) and `GameFeedbackToast` (+N / star-up / retry feedback) are the shared HUD pieces. `KingdomGameState` also tracks `baseScore`, `comboBonusScore` and `lastScoreGain` for result breakdown and feedback.
 
 ### Builder State Machine
 

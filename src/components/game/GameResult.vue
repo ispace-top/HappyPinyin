@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import type { GameState } from '@/types/game'
-import type { StickerGrade } from '@/types/game'
-import { STICKER_DEFS, ROUNDS_PER_GAME } from '@/types/game'
+import { STICKER_DEFS } from '@/types/game'
+import { getStickerGrade, ROUNDS_PER_GAME } from '@/utils/scoring'
 import { updateLevelProgress, getLevelProgress, checkAndUnlockAchievements } from '@/utils/gameStorage'
 import StarRating from './StarRating.vue'
 
@@ -19,12 +19,7 @@ const emit = defineEmits<{
 const state = props.engine.state as GameState
 const stars = props.engine.stars
 
-const stickerGrade = computed<StickerGrade | null>(() => {
-  if (stars.value >= 3) return 'gold'
-  if (stars.value >= 2) return 'silver'
-  if (stars.value >= 1) return 'bronze'
-  return null
-})
+const stickerGrade = computed(() => getStickerGrade(stars.value))
 
 const stickerDef = computed(() => STICKER_DEFS.find(s => s.level === state.level))
 const stickerName = computed(() => stickerDef.value?.name ?? '')

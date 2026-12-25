@@ -40,6 +40,7 @@ function handleClick() {
           ⭐
         </span>
       </div>
+      <p v-if="hasPlayed" class="best-score">最高 {{ progress.highScore }} 分</p>
 
       <div v-if="!hasPlayed" class="new-badge">新游戏!</div>
     </div>
@@ -102,6 +103,13 @@ function handleClick() {
   font-size: 0.8rem;
   color: var(--color-text-secondary, #7F8C8D);
   margin: 0;
+}
+
+.best-score {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-brand-orange, #FF8C42);
 }
 
 .game-stars {

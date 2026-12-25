@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useKingdomGameEngine } from '@/composables/useKingdomGameEngine'
 import { getGameById, ZONES } from '@/data/kingdom'
-import { updateGameProgress, unlockSticker, checkAndUnlockAchievements } from '@/utils/kingdomStorage'
+import { getGameProgress, updateGameProgress, unlockSticker, checkAndUnlockAchievements } from '@/utils/kingdomStorage'
 import { getStickerForGame } from '@/data/kingdom'
+import { getStarProgress } from '@/utils/scoring'
+import { sfxManager } from '@/utils/sfxManager'
+import CelebrationEffect from '@/components/common/CelebrationEffect.vue'
 import CountdownOverlay from '@/components/game/CountdownOverlay.vue'
 import StarRating from '@/components/game/StarRating.vue'
 import RecognitionGame from '@/components/kingdom/RecognitionGame.vue'
@@ -27,6 +30,8 @@ const showPlaying = computed(() => gamePhase.value === 'playing' || gamePhase.va
 const showResult = computed(() => gamePhase.value === 'result')
 
 const resultSaved = ref(false)
+const isNewRecord = ref(false)
+const starProgress = computed(() => getStarProgress(engine.state.score))
 
 function handleStart() {
   engine.startGame()
@@ -42,6 +47,7 @@ function handleGameFinished() {
 
 function handleReplay() {
   resultSaved.value = false
+  isNewRecord.value = false
   engine.startGame()
 }
 
@@ -54,10 +60,16 @@ function handleBack() {
   }
 }
 
+// Also stop speech/audio and invalidate callbacks when leaving by browser back,
+// logo click, or a route switch instead of the in-page Back button.
+onBeforeUnmount(() => engine.resetGame())
+
 // Save progress when result phase is reached
 watch(() => engine.state.phase, (phase) => {
   if (phase === 'result' && !resultSaved.value) {
     resultSaved.value = true
+    const previousBest = getGameProgress(gameId).highScore
+    isNewRecord.value = engine.state.score > previousBest && engine.state.score > 0
     updateGameProgress(
       gameId,
       engine.state.score,
@@ -70,6 +82,7 @@ watch(() => engine.state.phase, (phase) => {
     }
     // Check for newly earned achievements
     checkAndUnlockAchievements()
+    if (engine.stars.value === 3) sfxManager.play('achievement')
   }
 })
 
@@ -118,9 +131,10 @@ handleStart()
 
       <!-- Result -->
       <div v-if="showResult" class="result-overlay">
-        <div class="result-panel">
+        <CelebrationEffect v-if="engine.stars.value === 3" />
+        <div class="result-panel" role="dialog" aria-modal="true" aria-labelledby="result-congrats">
           <div class="panda-celebrate">🐼</div>
-          <p class="congrats-text">
+          <p id="result-congrats" class="congrats-text">
             <template v-if="engine.stars.value >= 3">太厉害了!</template>
             <template v-else-if="engine.stars.value >= 2">真棒!</template>
             <template v-else-if="engine.stars.value >= 1">不错哦!</template>
@@ -128,6 +142,13 @@ handleStart()
           </p>
 
           <StarRating :stars="engine.stars.value" size="lg" />
+          <p class="star-progress-text">
+            <template v-if="starProgress.pointsToNext === null">🌟 满星达成！</template>
+            <template v-else>再得 {{ starProgress.pointsToNext }} 分，就能升到 {{ starProgress.stars + 1 }} 星</template>
+          </p>
+
+          <p v-if="isNewRecord" class="record-badge">🏅 新纪录！</p>
+          <p v-if="engine.state.correctFirstTry === engine.state.rounds.length" class="perfect-badge">✨ 全部一次答对！</p>
 
           <div v-if="engine.stickerGrade.value && earnedSticker" class="sticker-award" :class="`grade-${engine.stickerGrade.value}`">
             <span class="sticker-emoji">{{ earnedSticker.emoji }}</span>
@@ -148,6 +169,9 @@ handleStart()
               <span class="stat-label">最高连击</span>
             </div>
           </div>
+          <p v-if="engine.state.score > 0" class="score-breakdown">
+            基础 {{ engine.state.baseScore }} 分 + 连击 {{ engine.state.comboBonusScore }} 分
+          </p>
 
           <div class="actions">
             <button class="btn btn-replay" @click="handleReplay">🔄 再玩一次</button>
@@ -191,11 +215,13 @@ handleStart()
 .result-overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 200;
   background: rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  overflow-y: auto;
+  padding: 12px;
   backdrop-filter: blur(2px);
 }
 
@@ -210,6 +236,9 @@ handleStart()
   align-items: center;
   gap: 16px;
   animation: slide-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .panda-celebrate { font-size: 3.5rem; }
@@ -219,6 +248,39 @@ handleStart()
   font-weight: 800;
   color: var(--color-brand-orange, #FF8C42);
   margin: 0;
+}
+
+.star-progress-text {
+  margin: -4px 0 0;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.record-badge,
+.perfect-badge {
+  margin: -2px 0 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-full, 9999px);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.record-badge {
+  background: #fff2b9;
+  color: #9a6500;
+  animation: record-pop 0.5s var(--ease-bounce, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+.perfect-badge {
+  background: #e8f8ee;
+  color: #267a50;
+}
+
+.score-breakdown {
+  margin: -8px 0 0;
+  color: var(--color-text-secondary, #888);
+  font-size: 0.75rem;
 }
 
 .sticker-award {
@@ -281,8 +343,18 @@ handleStart()
   to { transform: translateY(0); }
 }
 
+@keyframes record-pop {
+  0% { transform: scale(0.7) rotate(-4deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
 @media (min-width: 768px) {
   .result-overlay { align-items: center; }
-  .result-panel { border-radius: 24px; max-width: 420px; }
+  .result-panel { border-radius: 24px; max-width: 420px; padding: 24px 20px; gap: 12px; }
+}
+
+@media (max-width: 767px) {
+  .result-overlay { align-items: center; padding: 16px 12px; }
+  .result-panel { border-radius: 24px; padding: 24px 20px; gap: 12px; }
 }
 </style>
