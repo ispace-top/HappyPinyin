@@ -1,297 +1,229 @@
 <!--
-  🐼 快乐拼音 HappyPinYin
+  🐼 快乐拼音 HappyPinyin
   爸爸写给瑶瑶的六一儿童节礼物
-  愿每一个打开这个应用的孩子，都能感受到拼音的乐趣
 -->
 
 <div align="center">
 
-# 🐼 快乐拼音 HappyPinYin
+# 🐼 快乐拼音 HappyPinyin
 
-*一个爸爸写给女儿的拼音学习乐园*
+**把拼音学习变成一场小游戏。**
 
-[![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
-[![Docker](https://img.shields.io/github/actions/workflow/status/ispace-top/HappyPinyin/release.yml?label=docker%20build&logo=docker&logoColor=white)](https://github.com/wapedkj/HappyPinyin/actions)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[在线体验](https://hpinyin.vercel.app) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
 
-</div>
-
----
-
-<div align="center">
-
-### 🌟 致瑶瑶
-
-> *亲爱的瑶瑶宝贝，这是爸爸写给你的六一儿童节礼物。*
->
-> *愿你在拼音的世界里快乐探索，*
-> *像拼拼小熊猫一样勇敢、好奇、闪闪发光。*
->
-> *爸爸永远爱你，愿你健康快乐地长大！*
->
-> 🐼💕
+[![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 </div>
 
----
+> 最初，这是一位爸爸送给女儿瑶瑶的六一儿童节礼物。希望它也能陪更多小朋友，在游戏里轻松认识拼音、练习拼读。
 
-<div align="center">
+## ✨ 这是什么
 
-## 📱 预览
+**快乐拼音**是一个面向 5–8 岁儿童的汉语拼音学习 Web 应用。无需注册，打开浏览器就可以：
 
-### 🖥️ 桌面端
+- 认读 **63 个拼音元素**：23 个声母、24 个韵母、16 个整体认读音节
+- 用**拼读构建器**一步步选择声母、介母、韵母和声调，查看拼出的带调音节和例字
+- 在**拼音王国**的 4 个主题区域、23 个小关卡里练习听辨、拼读和拼音输入
+
+许多音节配有例字、词语和发音，帮助孩子在学拼音时顺带认读常见汉字。它**不是汉字书写或识字课程**。
+
+## 📸 界面预览
+
+### 桌面端
 
 <table>
-<tr>
-<td align="center">
-  <img src="screenshots/desktop-home.png" width="420" alt="桌面端首页" /><br/>
-  <sub><b>🏠 首页</b> — 小熊猫拼拼带着小朋友进入拼音乐园</sub>
-</td>
-<td align="center">
-  <img src="screenshots/desktop-builder.png" width="420" alt="桌面端拼读构建器" /><br/>
-  <sub><b>🧩 拼读构建器</b> — 像搭积木一样，一步步拼出汉字读音</sub>
-</td>
-</tr>
+  <tr>
+    <td align="center"><img src="screenshots/desktop-home.png" width="300" alt="桌面端首页" /><br /><sub>首页</sub></td>
+    <td align="center"><img src="screenshots/desktop-builder.png" width="300" alt="桌面端拼读构建器的结果页" /><br /><sub>拼一拼 · 拼读结果</sub></td>
+    <td align="center"><img src="screenshots/desktop-games.png" width="300" alt="桌面端拼音王国" /><br /><sub>拼音王国 · 选择区域</sub></td>
+  </tr>
 </table>
 
-### 📱 移动端
+### 移动端
 
 <table>
-<tr>
-<td align="center">
-  <img src="screenshots/mobile-home.png" width="240" alt="移动端首页" /><br/>
-  <sub><b>🏠 首页</b> — 专为小手设计的触控入口</sub>
-</td>
-<td align="center">
-  <img src="screenshots/mobile-browser.png" width="240" alt="移动端拼音浏览" /><br/>
-  <sub><b>🔤 拼音浏览</b> — 63 个拼音元素，点一点就能听</sub>
-</td>
-</tr>
+  <tr>
+    <td align="center"><img src="screenshots/mobile-home.png" width="240" alt="移动端首页" /><br /><sub>首页</sub></td>
+    <td align="center"><img src="screenshots/mobile-browser.png" width="240" alt="移动端拼音浏览" /><br /><sub>读一读</sub></td>
+  </tr>
 </table>
 
-</div>
+## 🎮 功能与玩法
 
----
+### 📖 读一读
 
-## ✨ 功能特色
+入口：`/#/browser`
 
-| 模块 | 路由 | 说明 |
-|------|------|------|
-| 📖 **读一读** | `/browser` | 按类别浏览 63 个拼音元素（声母/韵母/整体认读音节），点一点听标准发音 |
-| 🧩 **拼一拼** | `/builder` | 交互式拼读构建器，像搭积木一样选声母→韵母→声调，拼出完整音节 |
-| 🫧 **玩一玩** | `/game` | 拼音泡泡乐 — 听音找拼音，点破七彩泡泡，收集贴纸解锁成就徽章 |
+按 **声母、单韵母、复韵母、整体认读音节** 四个标签浏览全部 63 个拼音元素。点卡片可以听到示范发音和助记口诀；也可以单独点卡片上的喇叭按钮反复听。
 
----
+### 🧩 拼一拼
 
-## 🚀 快速开始
+入口：`/#/builder`
+
+按「声母 → 介母（可选）→ 韵母 → 声调」的顺序拼出一个音节。系统会按拼音规则筛选可用的介母、韵母和声调，选完后会显示带声调的拼音、例字、组词，并提供朗读。右上角可以在自动朗读和手动朗读之间切换。
+
+### 🏰 拼音王国
+
+入口：`/#/game`
+
+| 区域 | 解锁条件 | 关卡数 | 练习内容 |
+| --- | --- | :---: | --- |
+| 🌳 字母森林 | 默认开放 | 7 | 听音找声母、韵母和整体认读音节 |
+| 🏗️ 拼读工坊 | 累计 3 颗星 | 5 | 看例字、听读音，选择声母、介母和韵母 |
+| ⌨️ 打字广场 | 累计 8 颗星 | 7 | 看例字，用屏幕拼音键盘输入音节；其中 2 关需要选择声调 |
+| 🫧 泡泡湖 | 累计 5 颗星 | 4 | 在泡泡中找出听到的拼音 |
+
+- 每局 10 题，首次答对得 10 分，第二次答对得 6 分，第三次及以后答对得 3 分。
+- 连续答对 3 题起有每题 3 分加成，连续答对 6 题起有每题 5 分加成。
+- 单局得分达到 40 / 65 / 100 分，分别获得 1 / 2 / 3 颗星。
+- 区域解锁看的是**所有关卡最佳星数之和**。每关的最佳成绩、解锁进度都保存在当前浏览器的 `localStorage` 里。
+
+### 🎧 发音说明
+
+- 声母、韵母、整体认读音节的示范音频随项目提供，位于 [`public/audio/`](public/audio/)。
+- 拼读、例字和词语朗读使用浏览器内置的 **Web Speech API（SpeechSynthesis）**。这部分的音色和可用性由浏览器及操作系统决定，建议使用较新的 Chrome、Edge 或 Safari，并确认系统已安装中文语音。
+- 如果页面需要先把朗读功能“叫醒”，先点击一次页面上的喇叭按钮即可。
+
+## 🚀 本地运行
+
+环境要求：**Node.js 20 或更高版本**。
 
 ```bash
-# 环境要求：Node.js 18+
-npm install        # 安装依赖
-npm run dev        # 启动开发服务器 → http://localhost:5173
-npm run build      # 生产构建 → dist/
-npm run preview    # 本地预览生产构建
+git clone https://github.com/ispace-top/HappyPinyin.git
+cd HappyPinyin
+npm install
+npm run dev       # 开发服务器，默认 http://localhost:5173
 ```
 
-> 🔊 **发音功能**：应用使用浏览器内置 SpeechSynthesis API。中文发音需要操作系统安装中文语音包：
->
-> - **Windows**：设置 → 时间和语言 → 语音 → 添加语音 → 中文（简体）
-> - **macOS**：系统偏好设置 → 辅助功能 → 语音 → 中文
-> - **iOS / Android**：已内置中文语音，无需额外配置
+常用命令：
 
----
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 启动 Vite 开发服务器 |
+| `npm run build` | 运行 `vue-tsc` 类型检查并生成 `dist/` |
+| `npm run preview` | 本地预览生产构建，默认 http://localhost:4173 |
 
-## 📦 技术栈
+> 当前仓库还没有配置自动化测试或 lint。修改代码后请至少运行 `npm run build`，确认类型检查和构建通过。
 
-| 类别 | 选型                                |
-| ---- | ----------------------------------- |
-| 框架 | Vue 3 + TypeScript                  |
-| 构建 | Vite 6                              |
-| 路由 | Vue Router 4（Hash 模式）           |
-| 样式 | CSS Modules + CSS Custom Properties |
-| 发音 | Web Speech API（SpeechSynthesis）   |
-| 部署 | 纯静态 SPA，零后端依赖              |
+## 🛠️ 技术栈
 
----
+| 类别 | 选型 |
+| --- | --- |
+| 框架 | Vue 3 + TypeScript |
+| 构建 | Vite 6 |
+| 路由 | Vue Router 4（Hash 模式） |
+| 样式 | 单文件组件 `<style scoped>` + CSS 自定义属性 |
+| 发音 | 本地 MP3 音频 + Web Speech API |
+| 数据 | 静态 TypeScript 数据，无需后端 |
+| 部署 | 静态托管 / Vercel / Docker + Nginx |
+
+## 🐳 部署
+
+### 静态托管
+
+```bash
+npm run build
+# 将生成的 dist/ 部署到任意静态文件服务器
+```
+
+Hash 路由不需要服务器端重写规则。仓库中的 [`vercel.json`](vercel.json) 已为 Vercel 配置好构建命令、输出目录和静态资源缓存；也可以直接访问在线演示：[hpinyin.vercel.app](https://hpinyin.vercel.app)。
+
+### Docker
+
+发布工作流会构建 `linux/amd64` 和 `linux/arm64` 的多架构镜像：
+
+```bash
+docker pull wapedkj/happy-pinyin:latest
+docker run -d --name happy-pinyin -p 8080:80 wapedkj/happy-pinyin:latest
+# 打开 http://localhost:8080
+```
+
+也可以从源码在本地构建：
+
+```bash
+docker build -t happy-pinyin .
+docker run --rm -p 8080:80 happy-pinyin
+```
+
+镜像内的 Nginx 配置见 [`nginx.conf`](nginx.conf)；发布流程见 [`.github/workflows/`](.github/workflows/)。
 
 ## 📁 项目结构
 
-```
-HappyPinYin/
-├── docs/                          # 产品需求文档 + UI 设计文档
-│   ├── requirements.md            #   主应用 PRD
-│   ├── ui-design.md               #   主应用 UI 设计
-│   ├── game-requirements.md       #   游戏模块 PRD
-│   └── game-ui-design.md          #   游戏模块 UI 设计
-├── public/
-│   └── favicon.svg                # 🐼 小熊猫图标
+```text
+HappyPinyin/
 ├── src/
-│   ├── main.ts / App.vue          # 入口 + 根布局
-│   ├── router/index.ts            # 4 个懒加载路由
-│   ├── types/
-│   │   ├── pinyin.ts              #   拼音类型定义
-│   │   └── game.ts                #   游戏类型定义
-│   ├── data/                      # 拼音数据集（静态）
-│   │   ├── initials.ts            #   23 声母
-│   │   ├── finals.ts              #   6 单韵母 + 18 复韵母
-│   │   ├── wholeSyllables.ts      #   16 整体认读音节
-│   │   └── syllableCombinations.ts #  ~400 合法拼音组合
-│   ├── utils/
-│   │   ├── pinyinFilter.ts        #   智能筛选 + 拼音→汉字朗读转换
-│   │   ├── toneMark.ts            #   声调标注算法
-│   │   ├── syllableChars.ts       #   音节→汉字+词组映射
-│   │   ├── gameStorage.ts         #   游戏进度 localStorage 持久化
-│   │   └── sfxManager.ts          #   Web Audio API 程序化音效
-│   ├── services/speechService.ts  #   SpeechSynthesis 封装
-│   ├── composables/
-│   │   ├── useSpeech.ts           #   语音朗读 composable
-│   │   ├── useBuilder.ts          #   拼读构建器状态机
-│   │   └── useGameEngine.ts       #   游戏核心状态机
+│   ├── pages/                 # 首页、读一读、拼一拼、拼音王国、关于
 │   ├── components/
-│   │   ├── common/                #   通用组件 (PandaMascot, AudioButton...)
-│   │   ├── layout/                #   布局组件 (AppHeader, MobileNav)
-│   │   ├── builder/               #   拼读构建器组件
-│   │   └── game/                  #   游戏组件 (BubbleItem, GamePlay...)
-│   └── pages/                     #   4 个页面
-├── Dockerfile                     # Docker 构建配置
-├── nginx.conf                     # Nginx 配置
-└── README.md
+│   │   ├── common/            # 拼音卡片、发音按钮、庆祝动画等
+│   │   ├── builder/           # 拼读步骤条、介母/声调选择
+│   │   ├── kingdom/           # 4 个区域的玩法与字卡、屏幕键盘
+│   │   ├── game/              # 进度条、星级、倒计时等通用游戏 UI
+│   │   └── layout/            # 页头、底部导航、页脚
+│   ├── composables/           # 拼读状态机、王国游戏引擎、语音播放
+│   ├── data/                  # 63 个拼音元素、音节组合、例字词语、关卡配置
+│   ├── services/              # 本地音频与 SpeechSynthesis 封装
+│   ├── utils/                 # 拼音筛选、评分、进度存储、音效
+│   ├── router/index.ts
+│   ├── types/
+│   └── styles/
+├── public/audio/              # 声母、韵母、整体认读音节示范 MP3
+├── screenshots/               # README 截图
+├── docs/                      # 设计阶段的 PRD / UI 稿（部分内容可能落后于实现）
+├── scripts/screenshots.mjs    # 截图脚本（需要自备 Playwright）
+├── .github/workflows/         # 构建与发布工作流
+├── Dockerfile / nginx.conf
+└── vercel.json
 ```
-
----
-
-## 🐳 部署指南
-
-### 方式一：静态文件托管（推荐 ⭐）
-
-构建产物为纯静态文件，可部署到任意静态服务器。
-
-```bash
-npm run build
-# 将 dist/ 目录上传至服务器即可
-```
-
-#### ▲ Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
-
-```bash
-npm i -g vercel
-vercel   # 自动识别 Vite 项目，零配置
-```
-
-#### ▲ Cloudflare Pages
-
-在 Cloudflare Dashboard 连接 Git 仓库：
-
-- **构建命令**：`npm run build`
-- **输出目录**：`dist`
-- 无限带宽，全球 CDN
-
-#### ▲ GitHub Pages
-
-```bash
-npm i -D gh-pages
-npm run build
-npx gh-pages -d dist
-```
-
-### 方式二：🐳 Docker
-
-```bash
-# 拉取预构建镜像
-docker pull wapedkj/happy-pinyin:latest
-
-# 运行容器
-docker run -d -p 8080:80 --name happy-pinyin wapedkj/happy-pinyin:latest
-
-# 访问 http://localhost:8080
-```
-
-**Docker Compose**（`docker-compose.yml`）：
-
-```yaml
-services:
-  happy-pinyin:
-    image: wapedkj/happy-pinyin:latest
-    ports:
-      - "8080:80"
-    restart: unless-stopped
-```
-
-### 方式三：Nginx 自建服务器
-
-```bash
-npm run build
-cp -r dist/ /var/www/happy-pinyin/
-```
-
-Nginx 配置已提供在 `nginx.conf` 中。
-
----
-
-## 📱 打包为移动 App
-
-| 方案                | 安装方式         | 离线 | 上架商店       | 包体积  | 推荐场景         |
-| ------------------- | ---------------- | ---- | -------------- | ------- | ---------------- |
-| **PWA**       | 浏览器一键安装   | ✅   | —             | ~200 KB | 快速覆盖移动端   |
-| **TWA**       | Google Play 下载 | ✅   | ✅ Android     | ~2 MB   | 上架 Google Play |
-| **Capacitor** | App Store 下载   | ✅   | ✅ iOS/Android | ~5 MB   | 上架应用商店     |
-
-> **推荐路径**：先添加 PWA 支持（成本最低）→ 后续按需升级到 Capacitor 上架商店。
-
----
 
 ## ❓ 常见问题
 
 <details>
-<summary><b>为什么听不到发音？</b></summary>
+<summary><b>点卡片后听不到声音？</b></summary>
 
-请检查操作系统是否已安装中文语音包（见上方"快速开始"）。如果浏览器不支持 SpeechSynthesis，发音按钮会显示为灰色 🔇。
-
+先单独点一下卡片上的喇叭按钮，确认浏览器允许播放声音。声母、韵母和整体认读音节的示范音频是项目自带的 MP3；例字和词语的朗读则依赖浏览器及系统中文字音。如果仍无声，请换用较新的 Chrome、Edge 或 Safari，并检查系统中文语音包。iOS 上通常需要先点一次发声按钮。
 </details>
 
 <details>
-<summary><b>选完声母后有些韵母不见了？</b></summary>
+<summary><b>选完声母后，为什么有些韵母不见了？</b></summary>
 
-这是智能筛选功能——不是所有声母都能跟所有韵母拼读（例如 b 不能跟 ü 拼），系统只会显示合法的拼音组合。
-
+构建器会按当前声母和介母筛选可组合的韵母。例如 `b` 不能和 `ü` 直接相拼；选了 `i` 作介母后，才能拼出 `ia`、`iao` 这类三拼音节。这是拼音组合规则的一部分，不是加载失败。
 </details>
 
 <details>
-<summary><b>拼音教学内容是否权威？</b></summary>
+<summary><b>为什么有的声调没有出现在选项里？</b></summary>
 
-教学内容严格遵循人教版/部编版小学语文教材拼音教学大纲，合法拼读组合参考《汉语拼音方案》。
+只有内置了对应带调音节示例的声调才会出现在拼读构建器里。示例数据还在持续补充和校对中。
+</details>
 
+<details>
+<summary><b>进度保存在哪里？换设备会同步吗？</b></summary>
+
+进度只保存在当前浏览器、当前域名的 `localStorage` 中，没有账号、后端或云同步。清除该站点的浏览器数据会重置进度；更换浏览器或设备后看不到原来的成绩。
 </details>
 
 <details>
 <summary><b>可以离线使用吗？</b></summary>
 
-添加 PWA 支持后（见上方"打包为移动 App"）可实现完全离线使用。
-
+当前还不是 PWA，也没有 Service Worker。首次打开需要联网加载页面、脚本和音频；仓库也暂未提供离线缓存或安装到桌面的能力。
 </details>
 
----
+<details>
+<summary><b>拼音和汉字内容可以直接当教材吗？</b></summary>
 
-<div align="center">
+不可以。项目中的音节组合、例字和词语是为了互动练习而整理的静态内容，不能替代教材或老师。如果发现读音、声调、拼写或例词问题，欢迎带上页面路径和截图提 [Issue](https://github.com/ispace-top/HappyPinyin/issues)。
+</details>
 
-### 💕 写给所有爸爸妈妈
+## 🤝 参与和反馈
 
-*这是一个还在持续完善的开源项目。*
-*如果它帮你家的小朋友学会了第一个拼音，*
-*请点一个 ⭐ Star，让更多小朋友看到它。*
+这是一个持续完善的小项目，欢迎提交错音、错字、交互建议或 Pull Request。
 
-*如果你也想为自家宝贝定制一个版本，欢迎 Fork 和 PR！*
+- 提交问题：<https://github.com/ispace-top/HappyPinyin/issues>
+- Fork 后修改并提交 PR，或给孩子做一个自己的版本
+- 如果它帮到了你家小朋友，欢迎点一个 ⭐ Star
 
-[🐼 **快乐拼音 HappyPinYin**](https://github.com/ispace-top/HappyPinyin)
+## 📄 许可证
 
-</div>
-
----
-
-## 📄 许可
-
-MIT License
+本项目采用 [MIT License](LICENSE)。

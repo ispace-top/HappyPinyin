@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import PandaMascot from '@/components/common/PandaMascot.vue'
+
+const appVersion = __APP_VERSION__
 </script>
 
 <template>
@@ -20,15 +22,15 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
         <h2 class="about-card-title"><span class="card-icon">🏢</span> 组织信息</h2>
         <p><strong>i·Space 爱思培斯</strong></p>
         <p><a href="https://www.ispace.top" class="about-link" target="_blank" rel="noopener">www.ispace.top</a></p>
-        <p class="about-copy">© 2026 i·Space. All rights reserved.</p>
+        <p class="about-copy">© 2026 i·Space · <a href="https://github.com/ispace-top/HappyPinyin/blob/main/LICENSE" class="about-link" target="_blank" rel="noopener">MIT License</a></p>
       </div>
 
       <div class="about-card">
         <h2 class="about-card-title"><span class="card-icon">🛠</span> 技术栈</h2>
         <p>Vue 3 + TypeScript + Vite</p>
-        <p>Web Speech API（浏览器语音合成）</p>
-        <p>CSS Modules + Design Tokens</p>
-        <p class="about-version">版本：1.0.0</p>
+        <p>本地拼音音频 + Web Speech API</p>
+        <p>Scoped CSS + CSS 自定义属性</p>
+        <p class="about-version">版本：{{ appVersion }}</p>
       </div>
     </div>
 
