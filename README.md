@@ -9,12 +9,16 @@
 
 **把拼音学习变成一场小游戏。**
 
-[在线体验](https://hpinyin.vercel.app) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
+[在线体验](https://hpinyin.vercel.app) · [Docker Hub 镜像](https://hub.docker.com/r/wapedkj/happy-pinyin) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
 
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wapedkj%2Fhappy--pinyin-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/wapedkj/happy-pinyin)
+[![Docker Pulls](https://img.shields.io/docker/pulls/wapedkj/happy-pinyin)](https://hub.docker.com/r/wapedkj/happy-pinyin)
+
+<a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fispace-top%2FHappyPinyin"><img src="https://vercel.com/button" alt="Deploy with Vercel" height="32" /></a>
 
 </div>
 
@@ -132,35 +136,53 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 | 数据 | 静态 TypeScript 数据，无需后端 |
 | 部署 | 静态托管 / Vercel / Docker + Nginx |
 
-## 🐳 部署
+## 🚀 部署
 
-### 静态托管
+### 🐳 Docker Hub 公共镜像
+
+镜像已发布到 Docker Hub：[wapedkj/happy-pinyin](https://hub.docker.com/r/wapedkj/happy-pinyin)。`linux/amd64` 和 `linux/arm64` 使用同一个多架构 manifest，Docker 会自动选择当前机器的架构。
 
 ```bash
+# 推荐固定版本，升级时再替换 tag
+docker pull wapedkj/happy-pinyin:0.11.0
+docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.11.0
+# 打开 http://localhost:8080
+```
+
+`latest` 跟随最新稳定 Release；`0.11.0` 是固定版本，还会提供 `0.11`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
+
+```bash
+docker compose up -d
+# 固定某个版本：
+HAPPY_PINYIN_TAG=0.11.0 docker compose up -d
+
+docker compose down   # 停止并移除容器
+```
+
+### ☁️ 从公开 GitHub 仓库部署到 Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fispace-top%2FHappyPinyin)
+
+点击按钮可直接从公开仓库创建并部署自己的 Vercel 项目；也可以 `Fork` 后在 Vercel 的 **Add New → Project** 中导入公开仓库。仓库里的 [`vercel.json`](vercel.json) 已配置好构建命令、输出目录和静态资源缓存，**不需要数据库、后端或环境变量**。
+
+### 🧰 静态托管 / 从源码构建
+
+```bash
+git clone https://github.com/ispace-top/HappyPinyin.git
+cd HappyPinyin
+npm ci
 npm run build
 # 将生成的 dist/ 部署到任意静态文件服务器
 ```
 
-Hash 路由不需要服务器端重写规则。仓库中的 [`vercel.json`](vercel.json) 已为 Vercel 配置好构建命令、输出目录和静态资源缓存；也可以直接访问在线演示：[hpinyin.vercel.app](https://hpinyin.vercel.app)。
-
-### Docker
-
-发布工作流会构建 `linux/amd64` 和 `linux/arm64` 的多架构镜像：
+本项目使用 Hash 路由，静态托管不需要额外的服务端重写规则。也可以从公开仓库在本地构建 Docker 镜像：
 
 ```bash
-docker pull wapedkj/happy-pinyin:latest
-docker run -d --name happy-pinyin -p 8080:80 wapedkj/happy-pinyin:latest
-# 打开 http://localhost:8080
+docker build -t happy-pinyin:local .
+docker run --rm -p 8080:80 happy-pinyin:local
 ```
 
-也可以从源码在本地构建：
-
-```bash
-docker build -t happy-pinyin .
-docker run --rm -p 8080:80 happy-pinyin
-```
-
-镜像内的 Nginx 配置见 [`nginx.conf`](nginx.conf)；发布流程见 [`.github/workflows/`](.github/workflows/)。
+镜像内的 Nginx 配置见 [`nginx.conf`](nginx.conf)；镜像发布与版本工作流见 [`.github/workflows/`](.github/workflows/)。
 
 ## 📁 项目结构
 
@@ -188,6 +210,7 @@ HappyPinyin/
 ├── scripts/screenshots.mjs    # 截图脚本（需要自备 Playwright）
 ├── .github/workflows/         # 构建与发布工作流
 ├── Dockerfile / nginx.conf
+├── docker-compose.yml         # 直接拉取 Docker Hub 公共镜像
 └── vercel.json
 ```
 

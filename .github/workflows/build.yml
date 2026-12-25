@@ -32,8 +32,9 @@ jobs:
           tags: |
             type=ref,event=branch
             type=ref,event=tag
-            type=sha,prefix={{branch}}-
-            type=raw,value=latest,enable={{is_default_branch}}
+            # `github.ref_name` is empty for pull_request events; a branch-prefixed
+            # SHA would produce an invalid tag like ":-<sha>".
+            type=sha,prefix=sha-
 
       - name: Check Docker Hub secrets
         id: check-secrets
@@ -57,7 +58,7 @@ jobs:
         with:
           context: .
           file: Dockerfile
-          push: ${{ steps.check-secrets.outputs.available == 'true' }}
+          push: ${{ github.event_name != 'pull_request' && steps.check-secrets.outputs.available == 'true' }}
           platforms: linux/amd64,linux/arm64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
