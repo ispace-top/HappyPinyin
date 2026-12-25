@@ -8,9 +8,9 @@ import AppFooter from '@/components/layout/AppFooter.vue'
   <div class="app-shell">
     <AppHeader />
     <main class="main-content">
-      <RouterView v-slot="{ Component }">
+      <RouterView v-slot="{ Component, route }">
         <Transition name="page-fade" mode="out-in">
-          <component :is="Component" />
+          <component :is="Component" :key="route.fullPath" />
         </Transition>
       </RouterView>
     </main>

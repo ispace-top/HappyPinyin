@@ -46,47 +46,92 @@ interface LegacyProgress {
 
 interface LegacySaveData {
   version: number
-  progress: Record<number, LegacyProgress>
-  totalStars: number
-  unlockedStickers: string[]
-  unlockedAchievements: string[]
-  lastPlayedAt: string
+  levels?: Record<string, LegacyProgress>
+  stickers?: string[]
+  achievements?: string[]
+  lastPlayedAt?: string
+  totalGamesPlayed?: number
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function nonNegativeNumber(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0
+}
+
+function normalizeGameProgress(value: unknown): GameProgress {
+  const raw = isRecord(value) ? value : {}
+  const bestStars = Math.min(3, Math.floor(nonNegativeNumber(raw.bestStars)))
+  const grade = raw.stickerGrade === 'gold' || raw.stickerGrade === 'silver' || raw.stickerGrade === 'bronze'
+    ? raw.stickerGrade
+    : null
+  return {
+    highScore: nonNegativeNumber(raw.highScore),
+    bestStars,
+    attempts: Math.floor(nonNegativeNumber(raw.attempts)),
+    stickerCollected: raw.stickerCollected === true || bestStars > 0,
+    stickerGrade: grade,
+  }
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+}
+
+function normalizeKingdomSaveData(value: unknown): KingdomSaveData {
+  const raw = isRecord(value) ? value : {}
+  const data = createDefaultSaveData()
+  const rawGames = isRecord(raw.games) ? raw.games : {}
+
+  for (const game of ALL_GAMES) {
+    data.games[game.id] = normalizeGameProgress(rawGames[game.id])
+  }
+
+  data.unlockedStickers = [...new Set(stringArray(raw.unlockedStickers))]
+  data.unlockedAchievements = [...new Set(stringArray(raw.unlockedAchievements))]
+  data.totalStars = Object.values(data.games).reduce((sum, progress) => sum + progress.bestStars, 0)
+  data.lastPlayedAt = typeof raw.lastPlayedAt === 'string' && raw.lastPlayedAt
+    ? raw.lastPlayedAt
+    : data.lastPlayedAt
+  data.totalGamesPlayed = Math.floor(nonNegativeNumber(raw.totalGamesPlayed))
+  return data
 }
 
 function migrateFromV1(legacy: LegacySaveData): KingdomSaveData {
   const newData = createDefaultSaveData()
 
-  // Map legacy levels to new game IDs
-  // Legacy levels 1-6 were the original bubble game
-  // We'll map them to bubble-1 through bubble-6 (but we only have bubble-1 to bubble-4 now)
-  const levelMapping: Record<number, string> = {
-    1: 'bubble-1',
-    2: 'bubble-2',
-    3: 'bubble-3',
-    4: 'bubble-4',
-    // Levels 5-6 don't have direct mappings, so we'll skip them
+  // Old levels 1–4 map to the four current bubble games. Old levels 5–6 have no
+  // equivalent yet; they stay untouched in the legacy key instead of being guessed.
+  const levelMapping: Record<string, string> = {
+    '1': 'bubble-1',
+    '2': 'bubble-2',
+    '3': 'bubble-3',
+    '4': 'bubble-4',
   }
 
-  // Migrate game progress
-  Object.entries(legacy.progress).forEach(([levelStr, progress]) => {
-    const level = parseInt(levelStr)
+  for (const [level, progress] of Object.entries(legacy.levels ?? {})) {
     const gameId = levelMapping[level]
-    if (gameId && newData.games[gameId]) {
-      newData.games[gameId] = {
-        highScore: progress.highScore,
-        bestStars: progress.bestStars,
-        attempts: progress.attempts,
-        stickerCollected: progress.bestStars > 0,
-        stickerGrade: progress.bestStars >= 3 ? 'gold' : progress.bestStars >= 2 ? 'silver' : 'bronze',
-      }
-    }
-  })
+    if (!gameId || !isRecord(progress)) continue
+    newData.games[gameId] = normalizeGameProgress(progress)
+  }
 
-  // Copy over other data
-  newData.totalStars = legacy.totalStars
-  newData.unlockedStickers = legacy.unlockedStickers || []
-  newData.unlockedAchievements = legacy.unlockedAchievements || []
-  newData.lastPlayedAt = legacy.lastPlayedAt
+  const stickers = new Set(
+    stringArray(legacy.stickers).map(oldSticker =>
+      oldSticker.replace(/^level-([1-4])$/, 'sticker-bubble-$1')
+    )
+  )
+  for (const level of ['1', '2', '3', '4']) {
+    if (newData.games[`bubble-${level}`]?.stickerCollected) {
+      stickers.add(`sticker-bubble-${level}`)
+    }
+  }
+  newData.unlockedStickers = [...stickers]
+  newData.unlockedAchievements = [...new Set(stringArray(legacy.achievements))]
+  newData.totalStars = Object.values(newData.games).reduce((sum, progress) => sum + progress.bestStars, 0)
+  newData.lastPlayedAt = legacy.lastPlayedAt || newData.lastPlayedAt
+  newData.totalGamesPlayed = Math.floor(nonNegativeNumber(legacy.totalGamesPlayed))
 
   return newData
 }
@@ -98,9 +143,9 @@ export function loadKingdomData(): KingdomSaveData {
     // Try to load v2 data first
     const data = localStorage.getItem(STORAGE_KEY)
     if (data) {
-      const parsed = JSON.parse(data) as KingdomSaveData
-      if (parsed.version === CURRENT_VERSION) {
-        return parsed
+      const parsed = JSON.parse(data) as unknown
+      if (isRecord(parsed) && parsed.version === CURRENT_VERSION) {
+        return normalizeKingdomSaveData(parsed)
       }
     }
 
@@ -108,7 +153,7 @@ export function loadKingdomData(): KingdomSaveData {
     const legacyData = localStorage.getItem(LEGACY_STORAGE_KEY)
     if (legacyData) {
       const legacy = JSON.parse(legacyData) as LegacySaveData
-      if (legacy.version === 1) {
+      if (isRecord(legacy) && legacy.version === 1) {
         const migrated = migrateFromV1(legacy)
         saveKingdomData(migrated)
         return migrated

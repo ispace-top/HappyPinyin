@@ -1,5 +1,6 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteLocationNormalized } from 'vue-router'
 import { isZoneUnlocked } from '@/utils/kingdomStorage'
+import { getGameById } from '@/data/games'
 import type { ZoneId } from '@/types/kingdom'
 
 function requireZone(zoneId: ZoneId) {
@@ -9,6 +10,15 @@ function requireZone(zoneId: ZoneId) {
     }
     return true
   }
+}
+
+function requireGameUnlocked(to: RouteLocationNormalized) {
+  const game = getGameById(String(to.params.gameId ?? ''))
+  // Unknown ids are handled by the page's not-found state.
+  if (game && !isZoneUnlocked(game.zoneId)) {
+    return { name: 'kingdom' }
+  }
+  return true
 }
 
 const router = createRouter({
@@ -62,6 +72,7 @@ const router = createRouter({
       path: '/game/play/:gameId',
       name: 'game-play',
       component: () => import('@/pages/kingdom/GamePlayPage.vue'),
+      beforeEnter: requireGameUnlocked,
     },
     {
       path: '/about',

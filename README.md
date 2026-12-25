@@ -1,6 +1,6 @@
 <!--
   🐼 快乐拼音 HappyPinyin
-  爸爸写给瑶瑶的六一儿童节礼物
+  作者送给女儿的六一儿童节礼物
 -->
 
 <div align="center">
@@ -18,7 +18,7 @@
 
 </div>
 
-> 最初，这是一位爸爸送给女儿瑶瑶的六一儿童节礼物。希望它也能陪更多小朋友，在游戏里轻松认识拼音、练习拼读。
+> 最初，这是作者送给女儿的六一儿童节礼物。希望它也能陪更多小朋友，在游戏里轻松认识拼音、练习拼读。
 
 ## ✨ 这是什么
 
@@ -105,8 +105,9 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 | `npm run dev` | 启动 Vite 开发服务器 |
 | `npm run build` | 运行 `vue-tsc` 类型检查并生成 `dist/` |
 | `npm run preview` | 本地预览生产构建，默认 http://localhost:4173 |
+| `npm test` | 运行 Vitest 回归测试 |
 
-> 当前仓库还没有配置自动化测试或 lint。修改代码后请至少运行 `npm run build`，确认类型检查和构建通过。
+> 当前仓库还没有配置 lint。修改代码后请运行 `npm test` 和 `npm run build`。
 
 ## 🛠️ 技术栈
 
@@ -171,6 +172,7 @@ HappyPinyin/
 │   └── styles/
 ├── public/audio/              # 声母、韵母、整体认读音节示范 MP3
 ├── screenshots/               # README 截图
+├── tests/                     # 拼音、游戏回合、进度存储、音频回归测试
 ├── docs/                      # 设计阶段的 PRD / UI 稿（部分内容可能落后于实现）
 ├── scripts/screenshots.mjs    # 截图脚本（需要自备 Playwright）
 ├── .github/workflows/         # 构建与发布工作流

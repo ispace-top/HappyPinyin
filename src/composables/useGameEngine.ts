@@ -127,8 +127,8 @@ export function useGameEngine() {
     stopPinyinAudio()
     const audioPath = getAudioPath(round.target.category, round.target.text)
     if (audioPath) {
-      playPinyinAudio(audioPath).then((success: boolean) => {
-        if (!success) {
+      playPinyinAudio(audioPath).then((result) => {
+        if (result === 'failed') {
           speechService.speak(round!.target.pronunciation, { rate: 0.7, pitch: 1.1 })
         }
       })

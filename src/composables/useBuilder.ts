@@ -1,8 +1,6 @@
 import { reactive, computed } from 'vue'
 import type { BuilderState, BuilderAction } from '@/types/pinyin'
-import { getAvailableMedials, getAvailableFinals, getResultSyllable } from '@/utils/pinyinFilter'
-import { syllableCombinations } from '@/data/syllableCombinations'
-import { getSyllableInfo } from '@/utils/syllableChars'
+import { getAvailableMedials, getAvailableFinals, getAvailableTones, getResultSyllable } from '@/utils/pinyinFilter'
 
 const initialState: BuilderState = {
   step: 'initial',
@@ -18,14 +16,24 @@ const stepOrder = ['initial', 'final', 'tone', 'result'] as const
 export function useBuilder() {
   const state = reactive<BuilderState>({ ...initialState })
 
+  function usableMedials(initial: string): Array<string | null> {
+    return getAvailableMedials(initial).filter(medial =>
+      getAvailableFinals(initial, medial).some(final =>
+        getAvailableTones(initial, medial, final).length > 0
+      )
+    )
+  }
+
   const availableMedials = computed(() => {
     if (!state.selectedInitial) return []
-    return getAvailableMedials(state.selectedInitial)
+    return usableMedials(state.selectedInitial)
   })
 
   const availableFinals = computed(() => {
     if (!state.selectedInitial || !state.medialChosen) return []
-    return getAvailableFinals(state.selectedInitial, state.selectedMedial)
+    return getAvailableFinals(state.selectedInitial, state.selectedMedial).filter(final =>
+      getAvailableTones(state.selectedInitial!, state.selectedMedial, final).length > 0
+    )
   })
 
   const resultSyllable = computed(() => {
@@ -42,14 +50,7 @@ export function useBuilder() {
 
   const availableTones = computed(() => {
     if (!state.selectedInitial || !state.medialChosen || !state.selectedFinal) return []
-    const match = syllableCombinations.find(
-      s => s.initial === state.selectedInitial && s.medial === state.selectedMedial && s.final === state.selectedFinal
-    )
-    if (!match) return []
-    return [1, 2, 3, 4].filter(tone => {
-      const toneMarked = match.toneVariants[tone - 1]
-      return toneMarked ? getSyllableInfo(toneMarked) !== null : false
-    })
+    return getAvailableTones(state.selectedInitial, state.selectedMedial, state.selectedFinal)
   })
 
   const stepIndex = computed(() => stepOrder.indexOf(state.step))
@@ -65,8 +66,8 @@ export function useBuilder() {
         state.selectedFinal = null
         state.selectedTone = null
         state.medialChosen = true
-        // Auto-select first non-null medial if no null option exists (e.g., j/q/x)
-        const medials = getAvailableMedials(action.initial)
+        // No direct combination available → auto-select the first usable medial.
+        const medials = usableMedials(action.initial)
         state.selectedMedial = medials.includes(null) ? null : (medials[0] ?? null)
         break
       }

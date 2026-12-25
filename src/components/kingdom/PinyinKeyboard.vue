@@ -12,7 +12,7 @@ const emit = defineEmits<{
 
 const ROW_1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p']
 const ROW_2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l']
-const ROW_3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+const ROW_3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ü']
 
 function append(letter: string) {
   if (props.disabled) return

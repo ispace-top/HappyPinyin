@@ -20,13 +20,16 @@ const allTones: ToneItem[] = [
 ]
 
 const tones = computed(() => {
-  if (!props.availableTones || props.availableTones.length === 0) return allTones
+  if (props.availableTones === undefined) return allTones
   return allTones.filter(t => props.availableTones!.includes(t.value))
 })
 </script>
 
 <template>
   <div class="tone-picker">
+    <p v-if="tones.length === 0" class="tone-empty">
+      这个组合暂时没有可用的声调示例，请返回上一步换一个韵母。
+    </p>
     <button
       v-for="tone in tones"
       :key="tone.value"
@@ -41,10 +44,19 @@ const tones = computed(() => {
       <span class="tone-symbol">{{ tone.symbol }}</span>
       <span class="tone-label">{{ tone.label }}</span>
     </button>
-  </div>
+</div>
 </template>
 
 <style scoped>
+.tone-empty {
+  grid-column: 1 / -1;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-orange-bg);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
 .tone-picker {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));

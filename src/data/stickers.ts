@@ -1,3 +1,5 @@
+import { getGameById } from './games'
+
 export interface Sticker {
   id: string
   name: string
@@ -29,11 +31,14 @@ export const ALL_STICKERS: Sticker[] = [
   { id: 'sticker-typing-3', name: '韵母高手', emoji: '🎵', level: 3, zoneId: 'typing' },
   { id: 'sticker-typing-4', name: '复韵母专家', emoji: '🎶', level: 4, zoneId: 'typing' },
   { id: 'sticker-typing-5', name: '打字大师', emoji: '🏆', level: 5, zoneId: 'typing' },
+  { id: 'sticker-typing-6', name: '声调小能手', emoji: '🎵', level: 6, zoneId: 'typing' },
+  { id: 'sticker-typing-7', name: '声调大明星', emoji: '🎼', level: 7, zoneId: 'typing' },
 
-  // Bubble Zone (3 stickers)
+  // Bubble Zone (4 stickers)
   { id: 'sticker-bubble-1', name: '泡泡学徒', emoji: '🫧', level: 1, zoneId: 'bubble' },
   { id: 'sticker-bubble-2', name: '泡泡能手', emoji: '🎈', level: 2, zoneId: 'bubble' },
   { id: 'sticker-bubble-3', name: '泡泡大师', emoji: '🏅', level: 3, zoneId: 'bubble' },
+  { id: 'sticker-bubble-4', name: '泡泡传奇', emoji: '🏆', level: 4, zoneId: 'bubble' },
 ]
 
 export function getStickerById(id: string): Sticker | undefined {
@@ -45,13 +50,7 @@ export function getStickersByZone(zoneId: string): Sticker[] {
 }
 
 export function getStickerForGame(gameId: string): Sticker | undefined {
-  const match = gameId.match(/^(.+)-(\d+)$/)
-  if (!match || !match[1] || !match[2]) return undefined
-
-  // Extract zoneId: for multi-dash IDs like "forest-init-1", zoneId is "forest"
-  const rawZoneId = match[1]
-  const zoneId = rawZoneId.includes('-') ? rawZoneId.split('-')[0]! : rawZoneId
-  const level = parseInt(match[2])
-
-  return ALL_STICKERS.find(s => s.zoneId === zoneId && s.level === level)
+  const game = getGameById(gameId)
+  if (!game) return undefined
+  return ALL_STICKERS.find(s => s.zoneId === game.zoneId && s.level === game.level)
 }

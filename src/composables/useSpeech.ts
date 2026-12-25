@@ -7,115 +7,131 @@ const speakingText = ref<string | null>(null)
 // Generic flag: true while any speech is active (for result card etc.)
 const isSpeakingNow = ref(false)
 
+// Every request gets a generation. Async audio results from older generations
+// must not overwrite state or start TTS after the user has moved on.
+let generation = 0
+
+function resetSpeakingState(): void {
+  speakingText.value = null
+  isSpeakingNow.value = false
+}
+
 export function useSpeech() {
   const isSupported = speechService.isSupported()
 
   function speak(text: string, options?: SpeechOptions): void {
-    if (!speechService.isSupported()) return
+    const current = ++generation
     speechService.stop()
+    pinyinAudio.stop()
+    if (!isSupported) {
+      resetSpeakingState()
+      return
+    }
     speakingText.value = text
     isSpeakingNow.value = true
     const unsub = speechService.onEnd(() => {
-      if (speakingText.value === text) {
-        speakingText.value = null
-      }
-      isSpeakingNow.value = false
       unsub()
+      if (current !== generation) return
+      resetSpeakingState()
     })
     speechService.speak(text, options)
   }
 
   function speakSequence(texts: string[], options?: SpeechOptions): void {
-    if (!speechService.isSupported()) return
+    const current = ++generation
     speechService.stop()
-    const first = texts[0]
-    if (first) {
-      speakingText.value = first
-      isSpeakingNow.value = true
+    pinyinAudio.stop()
+    if (!isSupported || texts.length === 0) {
+      resetSpeakingState()
+      return
     }
+    speakingText.value = texts[0] ?? null
+    isSpeakingNow.value = true
     let completed = 0
     texts.forEach((text) => {
       const unsub = speechService.onEnd(() => {
-        completed++
-        if (completed >= texts.length) {
-          speakingText.value = null
-          isSpeakingNow.value = false
-        }
         unsub()
+        if (current !== generation) return
+        completed++
+        if (completed >= texts.length) resetSpeakingState()
       })
       speechService.speak(text, options)
     })
   }
 
   function stop(): void {
+    generation++
     speechService.stop()
     pinyinAudio.stop()
-    speakingText.value = null
-    isSpeakingNow.value = false
+    resetSpeakingState()
   }
 
   function playAudioThenSpeak(audioPath: string, texts: string[], options?: SpeechOptions): void {
+    const current = ++generation
     speechService.stop()
     pinyinAudio.stop()
     speakingText.value = audioPath
     isSpeakingNow.value = true
 
-    pinyinAudio.play(audioPath).then((success) => {
-      if (!success || texts.length === 0) {
-        speakingText.value = null
-        isSpeakingNow.value = false
+    void pinyinAudio.play(audioPath).then((result) => {
+      if (current !== generation || result === 'cancelled') return
+      // If the local clip failed, the same texts also serve as the TTS fallback.
+      if (texts.length === 0) {
+        resetSpeakingState()
         return
       }
       speakSequence(texts, options)
     })
   }
 
-  function playAudioSequence(audioPaths: string[], texts: string[], options?: SpeechOptions): void {
+  async function playAudioSequence(
+    audioPaths: string[],
+    texts: string[],
+    options?: SpeechOptions
+  ): Promise<void> {
+    const current = ++generation
     speechService.stop()
     pinyinAudio.stop()
-    isSpeakingNow.value = true
 
     if (audioPaths.length === 0) {
       if (texts.length === 0) {
-        isSpeakingNow.value = false
+        resetSpeakingState()
         return
       }
       speakSequence(texts, options)
       return
     }
 
-    speakingText.value = audioPaths[0]!
-    const firstPath = audioPaths[0]!
-    pinyinAudio.play(firstPath).then((success) => {
-      if (!success) {
-        speakingText.value = null
-        isSpeakingNow.value = false
-        return
-      }
-      // 递归播放剩余的本地音频
-      if (audioPaths.length > 1) {
-        playAudioSequence(audioPaths.slice(1), texts, options)
-      } else {
-        // 所有本地音频播放完毕，开始TTS
-        if (texts.length === 0) {
-          speakingText.value = null
-          isSpeakingNow.value = false
-        } else {
-          speakSequence(texts, options)
-        }
-      }
-    })
+    isSpeakingNow.value = true
+    for (const audioPath of audioPaths) {
+      speakingText.value = audioPath
+      const result = await pinyinAudio.play(audioPath)
+      if (current !== generation || result === 'cancelled') return
+      if (result === 'failed') break
+    }
+    if (current !== generation) return
+
+    if (texts.length === 0) {
+      resetSpeakingState()
+      return
+    }
+    speakSequence(texts, options)
   }
 
-  function playAudio(audioPath: string): void {
+  function playAudio(audioPath: string, fallbackText?: string, options?: SpeechOptions): void {
+    const current = ++generation
     speechService.stop()
     pinyinAudio.stop()
     speakingText.value = audioPath
     isSpeakingNow.value = true
 
-    pinyinAudio.play(audioPath).then(() => {
-      speakingText.value = null
-      isSpeakingNow.value = false
+    void pinyinAudio.play(audioPath).then((result) => {
+      if (current !== generation || result === 'cancelled') return
+      if (result === 'failed' && fallbackText) {
+        speak(fallbackText, options)
+        return
+      }
+      resetSpeakingState()
     })
   }
 
