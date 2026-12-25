@@ -1,7 +1,10 @@
 import { chromium } from 'playwright';
 import { mkdirSync } from 'fs';
 
-const BASE = 'http://localhost:5174';
+// 先运行 `npm run dev`，并另行安装 Playwright：
+//   npm install --no-save playwright && npx playwright install chromium
+// 如开发服务器不在默认端口，可用 SCREENSHOT_BASE_URL 指定。
+const BASE = process.env.SCREENSHOT_BASE_URL ?? 'http://localhost:5173';
 const OUT = 'screenshots';
 mkdirSync(OUT, { recursive: true });
 
@@ -37,6 +40,16 @@ const desktopCtx = await browser.newContext({
   await page.close();
 }
 
+// 3. 桌面端 - 拼音王国
+{
+  const page = await desktopCtx.newPage();
+  await page.goto(`${BASE}/#/game`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/desktop-games.png`, fullPage: false });
+  console.log('  ✓ desktop-games.png');
+  await page.close();
+}
+
 // ============================================================
 // Mobile: 2 张 (390×844, 2x retina)
 // ============================================================
@@ -45,7 +58,7 @@ const mobileCtx = await browser.newContext({
   deviceScaleFactor: 2,
 });
 
-// 3. 移动端 - 首页
+// 4. 移动端 - 首页
 {
   const page = await mobileCtx.newPage();
   await page.goto(`${BASE}/#/`, { waitUntil: 'networkidle' });
@@ -55,7 +68,7 @@ const mobileCtx = await browser.newContext({
   await page.close();
 }
 
-// 4. 移动端 - 拼音浏览
+// 5. 移动端 - 拼音浏览
 {
   const page = await mobileCtx.newPage();
   await page.goto(`${BASE}/#/browser`, { waitUntil: 'networkidle' });

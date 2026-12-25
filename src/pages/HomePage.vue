@@ -34,7 +34,7 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
         <span class="feature-icon">🫧</span>
         <div class="feature-text">
           <h2 class="feature-title">玩一玩</h2>
-          <p class="feature-desc">听音找拼音，点破七彩泡泡!</p>
+          <p class="feature-desc">听辨、拼读和打字，闯关收集星星！</p>
         </div>
       </RouterLink>
     </section>
