@@ -8,3 +8,8 @@ Thumbs.db
 
 .vercel
 .env*
+
+# Local Android upload signing
+*.jks
+*.keystore
+android/keystore.properties

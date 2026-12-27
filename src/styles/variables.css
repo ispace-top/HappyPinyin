@@ -78,8 +78,10 @@
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* === Layout === */
-  --header-height: 56px;
-  --mobile-nav-height: 64px;
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --header-height: calc(56px + var(--safe-area-top));
+  --mobile-nav-height: calc(64px + var(--safe-area-bottom));
   --max-content-width: 1120px;
   --touch-target-min: 48px;
 
@@ -99,6 +101,6 @@
   :root {
     --container-padding: var(--space-8);
     --container-max-width: 1120px;
-    --header-height: 64px;
+    --header-height: calc(64px + var(--safe-area-top));
   }
 }

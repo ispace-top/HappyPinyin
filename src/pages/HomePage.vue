@@ -46,6 +46,20 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
         </span>
         <span class="preview-banner-arrow">→</span>
       </RouterLink>
+
+      <a
+        class="app-banner"
+        href="https://github.com/ispace-top/HappyPinyin/releases/latest/download/HappyPinyin-android.apk"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="app-banner-icon">📱</span>
+        <span class="app-banner-text">
+          <strong>下载 Android App</strong>
+          <small>手机 / 平板直接安装 · 无需部署</small>
+        </span>
+        <span class="app-banner-arrow">↓</span>
+      </a>
     </section>
 
     <section class="tips">
@@ -184,6 +198,36 @@ import PandaMascot from '@/components/common/PandaMascot.vue'
 .preview-banner-text strong { font-size: var(--font-size-sm); }
 .preview-banner-text small { color: #9b6b58; font-size: var(--font-size-xs); }
 .preview-banner-arrow { color: #e07a4c; font-size: 1.2rem; font-weight: 700; }
+
+.app-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  color: #27625f;
+  background: linear-gradient(120deg, #e8f9f1, #e5f2fb);
+  box-shadow: inset 0 0 0 1px rgba(67, 148, 143, 0.15);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.app-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(68, 143, 153, 0.14);
+}
+
+.app-banner-icon { font-size: 1.25rem; }
+
+.app-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.app-banner-text strong { font-size: var(--font-size-sm); }
+.app-banner-text small { color: #5f8586; font-size: var(--font-size-xs); }
+.app-banner-arrow { color: #3e9998; font-size: 1.2rem; font-weight: 700; }
 
 .feature-text {
   display: flex;
