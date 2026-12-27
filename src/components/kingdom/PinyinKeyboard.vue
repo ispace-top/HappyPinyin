@@ -71,7 +71,7 @@ function handleBackspace(event?: MouseEvent) {
   flex-direction: column;
   gap: 5px;
   padding: 8px 6px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding-bottom: 8px;
   background: linear-gradient(180deg, #F0F4FF 0%, #E8EEFA 100%);
   border-top: 2px solid rgba(108, 155, 210, 0.15);
   width: 100%;
@@ -163,7 +163,7 @@ function handleBackspace(event?: MouseEvent) {
 }
 
 @media (max-height: 500px) {
-  .pinyin-keyboard { gap: 3px; padding: 4px 6px; }
+  .pinyin-keyboard { gap: 3px; padding: 4px 6px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
   .kb-row { gap: 3px; }
   .kb-key { height: 30px; font-size: 0.8rem; border-radius: 6px; }
   .kb-backspace { font-size: 0.9rem; }

@@ -64,6 +64,7 @@ const { isAutoMode, toggle } = useAudioMode()
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   height: var(--header-height);
+  padding-top: var(--safe-area-top);
 }
 
 .header-inner {

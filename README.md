@@ -9,7 +9,7 @@
 
 **把拼音学习变成一场小游戏。**
 
-[在线体验](https://hpinyin.vercel.app) · [新玩法预览](https://hpinyin.vercel.app/#/preview) · [Docker Hub 镜像](https://hub.docker.com/r/wapedkj/happy-pinyin) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
+[在线体验](https://hpinyin.vercel.app) · [新玩法预览](https://hpinyin.vercel.app/#/preview) · [📱 手机/平板 App](docs/mobile-app.md) · [Docker Hub 镜像](https://hub.docker.com/r/wapedkj/happy-pinyin) · [问题反馈](https://github.com/ispace-top/HappyPinyin/issues) · [版本发布](https://github.com/ispace-top/HappyPinyin/releases)
 
 [![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -114,6 +114,16 @@
 - 拼读、例字和词语朗读使用浏览器内置的 **Web Speech API（SpeechSynthesis）**。这部分的音色和可用性由浏览器及操作系统决定，建议使用较新的 Chrome、Edge 或 Safari，并确认系统已安装中文语音。
 - 如果页面需要先把朗读功能“叫醒”，先点击一次页面上的喇叭按钮即可。
 
+## 📱 手机和平板 App
+
+不想配置服务器？直接安装即可使用：
+
+- **Android**：[下载 HappyPinyin-android.apk](https://github.com/ispace-top/HappyPinyin/releases/latest/download/HappyPinyin-android.apk)（Android 6.0+，手机和平板通用）。页面、游戏和本地拼音音频都打包在 App 里，安装后无需再部署；首次打开即可离线使用核心内容。
+- **iPhone / iPad**：用 Safari 打开 [hpinyin.vercel.app](https://hpinyin.vercel.app) → 分享 → **添加到主屏幕**。会以全屏 PWA 方式启动，并支持离线缓存。
+- Android 的 `aab`、源码打包、Android 签名密钥、iOS Xcode 工程和 App Store 签名说明，见 [手机 / 平板 App 文档](docs/mobile-app.md)。
+
+> iPhone / iPad 的 App Store / TestFlight 发布需要 Apple Developer Program 签名；仓库提供完整 iOS 工程，但不包含 Apple 私密凭据。Android 目前通过 GitHub Releases 分发，尚未提交 Google Play。
+
 ## 🚀 本地运行
 
 环境要求：**Node.js 20 或更高版本**。
@@ -133,6 +143,9 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 | `npm run build` | 运行 `vue-tsc` 类型检查并生成 `dist/` |
 | `npm run preview` | 本地预览生产构建，默认 http://localhost:4173 |
 | `npm test` | 运行 Vitest 回归测试 |
+| `npm run mobile:sync` | 构建并同步 Capacitor 的 Android / iOS 工程 |
+| `npm run android:debug` | 本地生成调试 APK |
+| `npm run ios:open` | 同步并在 Xcode 打开 iOS 工程（macOS） |
 
 > 当前仓库还没有配置 lint。修改代码后请运行 `npm test` 和 `npm run build`。
 
@@ -146,7 +159,7 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 | 样式 | 单文件组件 `<style scoped>` + CSS 自定义属性 |
 | 发音 | 本地 MP3 音频 + Web Speech API |
 | 数据 | 静态 TypeScript 数据，无需后端 |
-| 部署 | 静态托管 / Vercel / Docker + Nginx |
+| 部署 | 静态托管 / Vercel / Docker + Nginx / Android + iOS（Capacitor）+ PWA |
 
 ## 🚀 部署
 
@@ -156,17 +169,17 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 
 ```bash
 # 推荐固定版本，升级时再替换 tag
-docker pull wapedkj/happy-pinyin:0.12.0
-docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.12.0
+docker pull wapedkj/happy-pinyin:0.13.0
+docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.13.0
 # 打开 http://localhost:8080
 ```
 
-`latest` 跟随最新稳定 Release；`0.12.0` 是固定版本，还会提供 `0.12`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
+`latest` 跟随最新稳定 Release；`0.13.0` 是固定版本，还会提供 `0.13`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
 
 ```bash
 docker compose up -d
 # 固定某个版本：
-HAPPY_PINYIN_TAG=0.12.0 docker compose up -d
+HAPPY_PINYIN_TAG=0.13.0 docker compose up -d
 
 docker compose down   # 停止并移除容器
 ```
@@ -216,6 +229,10 @@ HappyPinyin/
 │   ├── types/
 │   └── styles/
 ├── public/audio/              # 声母、韵母、整体认读音节示范 MP3
+├── public/icons/              # PWA / 手机图标
+├── android/                   # Capacitor Android 工程（APK / AAB）
+├── ios/                       # Capacitor iOS 工程（iPhone / iPad）
+├── assets/                    # App 图标与启动屏源文件
 ├── screenshots/               # README 截图
 ├── tests/                     # 拼音、游戏回合、进度存储、音频回归测试
 ├── docs/                      # 设计阶段的 PRD / UI 稿（部分内容可能落后于实现）
@@ -255,7 +272,7 @@ HappyPinyin/
 <details>
 <summary><b>可以离线使用吗？</b></summary>
 
-当前还不是 PWA，也没有 Service Worker。首次打开需要联网加载页面、脚本和音频；仓库也暂未提供离线缓存或安装到桌面的能力。
+可以安装：Android 下载 APK 后，页面、游戏和本地拼音音频都在 App 里，无需部署即可使用；iPhone / iPad 可以在 Safari 里“添加到主屏幕”。Web 版也支持 PWA 与 Service Worker：首次联网打开后，会缓存已经访问过的页面和听过的本地音频，离线时仍能继续使用这些内容。例字、词语的朗读依赖系统中文语音，离线时能否使用取决于设备。
 </details>
 
 <details>

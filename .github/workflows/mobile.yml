@@ -1,0 +1,192 @@
+name: Mobile Apps
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'ios/**'
+      - 'assets/**'
+      - 'public/**'
+      - 'src/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'index.html'
+      - '.github/workflows/mobile.yml'
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android APK + AAB
+    runs-on: ubuntu-latest
+    env:
+      # Same-repository PRs and release/manual runs can use the upload key.
+      # Fork PRs fall back to an unsigned-lite debug build.
+      CAN_SIGN: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Decode Android upload keystore
+        if: env.CAN_SIGN == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 is missing" >&2
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/happypinyin-release.jks"
+
+      - name: Build signed Android release
+        if: env.CAN_SIGN == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/happypinyin-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home
+        run: ./gradlew --no-daemon assembleRelease bundleRelease
+
+      - name: Build Android debug for fork PR
+        if: env.CAN_SIGN != 'true'
+        working-directory: android
+        env:
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-home
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Verify signature and collect Android artifacts
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p dist-mobile
+          if [ "$CAN_SIGN" = "true" ]; then
+            APK=android/app/build/outputs/apk/release/app-release.apk
+            AAB=android/app/build/outputs/bundle/release/app-release.aab
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+            cp "$APK" dist-mobile/HappyPinyin-android.apk
+            cp "$AAB" dist-mobile/HappyPinyin-android.aab
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk dist-mobile/HappyPinyin-android-debug.apk
+          fi
+          cd dist-mobile
+          sha256sum *.apk *.aab > SHA256SUMS.txt 2>/dev/null || sha256sum *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload Android build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: happy-pinyin-android-${{ github.run_number }}
+          path: dist-mobile/
+          if-no-files-found: error
+
+      - name: Attach Android build to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist-mobile/* --clobber
+
+  ios:
+    name: iOS build validation
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Sync Capacitor iOS project
+        run: npx cap sync ios
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build iOS simulator app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-simulator-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build unsigned iOS device app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-device-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+          APP_PATH=$(find "$RUNNER_TEMP/ios-device-build/Build/Products" -name 'App.app' -type d | head -1)
+          SIM_PATH=$(find "$RUNNER_TEMP/ios-simulator-build/Build/Products" -name 'App.app' -type d | head -1)
+          test -n "$APP_PATH" && test -n "$SIM_PATH"
+          mkdir -p dist-mobile/Payload
+          cp -R "$APP_PATH" dist-mobile/Payload/
+          (cd dist-mobile && zip -qry HappyPinyin-ios-unsigned.ipa Payload)
+          rm -rf dist-mobile/Payload
+          ditto -c -k --sequesterRsrc --keepParent "$SIM_PATH" dist-mobile/HappyPinyin-ios-simulator.zip
+          mkdir -p dist-mobile
+          cd dist-mobile
+          shasum -a 256 *.ipa *.zip > SHA256SUMS-ios.txt
+          ls -lh
+
+      - name: Upload iOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: happy-pinyin-ios-${{ github.run_number }}
+          path: dist-mobile/
+          if-no-files-found: error
+
+      - name: Attach unsigned iOS artifact to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist-mobile/HappyPinyin-ios-unsigned.ipa dist-mobile/HappyPinyin-ios-simulator.zip dist-mobile/SHA256SUMS-ios.txt --clobber
