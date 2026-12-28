@@ -125,43 +125,6 @@
 
 > iPhone / iPad 的 App Store / TestFlight 发布需要 Apple Developer Program 签名；仓库提供完整 iOS 工程，但不包含 Apple 私密凭据。Android 目前通过 GitHub Releases 分发，尚未提交 Google Play。
 
-## 🚀 本地运行
-
-环境要求：**Node.js 20 或更高版本**。
-
-```bash
-git clone https://github.com/ispace-top/HappyPinyin.git
-cd HappyPinyin
-npm install
-npm run dev       # 开发服务器，默认 http://localhost:5173
-```
-
-常用命令：
-
-| 命令 | 作用 |
-| --- | --- |
-| `npm run dev` | 启动 Vite 开发服务器 |
-| `npm run build` | 运行 `vue-tsc` 类型检查并生成 `dist/` |
-| `npm run preview` | 本地预览生产构建，默认 http://localhost:4173 |
-| `npm test` | 运行 Vitest 回归测试 |
-| `npm run mobile:sync` | 构建并同步 Capacitor 的 Android / iOS 工程 |
-| `npm run android:debug` | 本地生成调试 APK |
-| `npm run ios:open` | 同步并在 Xcode 打开 iOS 工程（macOS） |
-
-> 当前仓库还没有配置 lint。修改代码后请运行 `npm test` 和 `npm run build`。
-
-## 🛠️ 技术栈
-
-| 类别 | 选型 |
-| --- | --- |
-| 框架 | Vue 3 + TypeScript |
-| 构建 | Vite 6 |
-| 路由 | Vue Router 4（Hash 模式） |
-| 样式 | 单文件组件 `<style scoped>` + CSS 自定义属性 |
-| 发音 | 本地 MP3 音频 + Web Speech API |
-| 数据 | 静态 TypeScript 数据，无需后端 |
-| 部署 | 静态托管 / Vercel / Docker + Nginx / Android + iOS（Capacitor）+ PWA |
-
 ## 🚀 部署
 
 ### 🐳 Docker Hub 公共镜像
@@ -208,41 +171,7 @@ docker build -t happy-pinyin:local .
 docker run --rm -p 8080:80 happy-pinyin:local
 ```
 
-镜像内的 Nginx 配置见 [`nginx.conf`](nginx.conf)；镜像发布与版本工作流见 [`.github/workflows/`](.github/workflows/)。
-
-## 📁 项目结构
-
-```text
-HappyPinyin/
-├── src/
-│   ├── pages/                 # 首页、读一读、拼一拼、拼音王国、关于
-│   ├── components/
-│   │   ├── common/            # 拼音卡片、发音按钮、庆祝动画等
-│   │   ├── builder/           # 拼读步骤条、介母/声调选择
-│   │   ├── kingdom/           # 4 个区域的玩法与字卡、屏幕键盘
-│   │   ├── game/              # 进度条、星级、倒计时等通用游戏 UI
-│   │   └── layout/            # 页头、底部导航、页脚
-│   ├── composables/           # 拼读状态机、王国游戏引擎、语音播放
-│   ├── data/                  # 63 个拼音元素、音节组合、例字词语、关卡配置
-│   ├── services/              # 本地音频与 SpeechSynthesis 封装
-│   ├── utils/                 # 拼音筛选、评分、进度存储、音效
-│   ├── router/index.ts
-│   ├── types/
-│   └── styles/
-├── public/audio/              # 声母、韵母、整体认读音节示范 MP3
-├── public/icons/              # PWA / 手机图标
-├── android/                   # Capacitor Android 工程（APK / AAB）
-├── ios/                       # Capacitor iOS 工程（iPhone / iPad）
-├── assets/                    # App 图标与启动屏源文件
-├── screenshots/               # README 截图
-├── tests/                     # 拼音、游戏回合、进度存储、音频回归测试
-├── docs/                      # 设计阶段的 PRD / UI 稿（部分内容可能落后于实现）
-├── scripts/screenshots.mjs    # 截图脚本（需要自备 Playwright）
-├── .github/workflows/         # 构建与发布工作流
-├── Dockerfile / nginx.conf
-├── docker-compose.yml         # 直接拉取 Docker Hub 公共镜像
-└── vercel.json
-```
+镜像内的 Nginx 配置见 [`nginx.conf`](nginx.conf)。
 
 ## ❓ 常见问题
 
