@@ -199,4 +199,15 @@ if (tabParam && tabs.some(t => t.key === tabParam)) {
 @media (max-width: 767px) {
   .browser-title-row { display: none; }
 }
+
+@media (max-width: 560px) {
+  .tabs {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: visible;
+  }
+
+  .tab-btn { padding: var(--space-2) var(--space-3); }
+}
 </style>

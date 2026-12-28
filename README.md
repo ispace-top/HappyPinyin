@@ -120,6 +120,7 @@
 
 - **Android**：[下载 HappyPinyin-android.apk](https://github.com/ispace-top/HappyPinyin/releases/latest/download/HappyPinyin-android.apk)（Android 6.0+，手机和平板通用）。页面、游戏和本地拼音音频都打包在 App 里，安装后无需再部署；首次打开即可离线使用核心内容。
 - **iPhone / iPad**：用 Safari 打开 [hpinyin.vercel.app](https://hpinyin.vercel.app) → 分享 → **添加到主屏幕**。会以全屏 PWA 方式启动，并支持离线缓存。
+- **横竖屏**：手机和 iPad 都可以横竖屏切换；横屏时会自动压缩键盘/游戏布局，并在矮屏手机横屏时用紧凑页头导航替代底部标签栏。
 - Android 的 `aab`、源码打包、Android 签名密钥、iOS Xcode 工程和 App Store 签名说明，见 [手机 / 平板 App 文档](docs/mobile-app.md)。
 
 > iPhone / iPad 的 App Store / TestFlight 发布需要 Apple Developer Program 签名；仓库提供完整 iOS 工程，但不包含 Apple 私密凭据。Android 目前通过 GitHub Releases 分发，尚未提交 Google Play。
@@ -169,17 +170,17 @@ npm run dev       # 开发服务器，默认 http://localhost:5173
 
 ```bash
 # 推荐固定版本，升级时再替换 tag
-docker pull wapedkj/happy-pinyin:0.13.0
-docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.13.0
+docker pull wapedkj/happy-pinyin:0.13.1
+docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.13.1
 # 打开 http://localhost:8080
 ```
 
-`latest` 跟随最新稳定 Release；`0.13.0` 是固定版本，还会提供 `0.13`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
+`latest` 跟随最新稳定 Release；`0.13.1` 是固定版本，还会提供 `0.13`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
 
 ```bash
 docker compose up -d
 # 固定某个版本：
-HAPPY_PINYIN_TAG=0.13.0 docker compose up -d
+HAPPY_PINYIN_TAG=0.13.1 docker compose up -d
 
 docker compose down   # 停止并移除容器
 ```
