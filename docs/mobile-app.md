@@ -56,6 +56,16 @@ npm run ios:open         # 在 Xcode 打开 iOS 工程
 | [`public/manifest.webmanifest`](../public/manifest.webmanifest) | Web App Manifest（PWA 安装） |
 | [`public/sw.js`](../public/sw.js) | Web/PWA 离线缓存；原生 App 不注册 Service Worker |
 
+## 横竖屏支持
+
+- Android 没有锁定屏幕方向，`AndroidManifest.xml` 已声明 `orientation|screenSize` 等 `configChanges`；iOS 的 `UISupportedInterfaceOrientations` 同时支持竖屏和横屏，iPad 还支持倒置方向。
+- 页面会按方向重新排布，不会要求重启 App；对战中旋转屏幕会保留当前题目与分数。
+- 手机竖屏、手机横屏、平板竖屏和横屏都使用 CSS safe-area 处理刘海/圆角，Android 与 iOS 均适用。
+- 矮屏横屏（高度 ≤ 500px）时底部标签栏收起，导航链接移到紧凑页头；拼一拼、找一找、泡泡湖和打字玩法会压缩 HUD/卡片/键盘，结果弹窗会把“再玩一次 / 返回”固定在可见区域。
+- 路由切换会回到页面顶部，返回时恢复离开时的滚动位置。
+
+已覆盖的回归视口：390×844、844×390、375×667、667×375、360×800、800×360、320×568、568×320、480×320、640×360、768×1024、1024×768、820×1180、1180×820。
+
 ### Android 发布签名
 
 `android/app/build.gradle` 从 `package.json` 读取版本号，并把 `versionCode` 设为 `major*10000 + minor*100 + patch`。正式构建必须提供上传密钥的环境变量（不要在仓库里提交 keystore）：

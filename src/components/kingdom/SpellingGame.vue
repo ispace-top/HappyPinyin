@@ -579,4 +579,24 @@ watch(() => state.currentRound, () => {
   .plus-sign { transform: rotate(90deg); }
   .selector-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+@media (max-height: 500px) {
+  .spelling-game { gap: 6px; padding: 6px 12px; }
+  .hud,
+  .spelling-game > .progress-bar { display: none; }
+  .char-card { flex-direction: row; gap: 8px; max-width: 480px; }
+  .char-card-inner { min-height: 48px; padding: 4px 18px; border-radius: 16px; flex-direction: row; gap: 10px; }
+  .char-big { font-size: 2.15rem; }
+  .char-words { margin-top: 0; font-size: 0.7rem; white-space: nowrap; }
+  .listen-btn { padding: 6px 13px; font-size: 0.78rem; border-radius: var(--radius-full); }
+  .listen-icon { font-size: 0.95rem; }
+  .spelling-area { flex-wrap: nowrap; gap: 6px; max-width: 760px; padding: 0; }
+  .selector-group { flex: 1 1 0; min-width: 0; gap: 3px; }
+  .medial-group { flex: 0 0 64px; min-width: 0; }
+  .selector-label { font-size: 0.72rem; }
+  .selector-grid { gap: 4px; }
+  .medial-grid { max-width: none; }
+  .spell-card { padding: 5px 3px; border-radius: 10px; font-size: 1.05rem; }
+  .plus-sign { font-size: 1.35rem; }
+}
 </style>

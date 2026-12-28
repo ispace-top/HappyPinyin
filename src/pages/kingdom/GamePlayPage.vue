@@ -185,7 +185,7 @@ handleStart()
 
 <style scoped>
 .game-play-page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--header-height) - var(--mobile-nav-height) - var(--space-4));
   background: linear-gradient(180deg, #E8F8FF 0%, #FFF5E8 100%);
 }
 
@@ -351,10 +351,48 @@ handleStart()
 @media (min-width: 768px) {
   .result-overlay { align-items: center; }
   .result-panel { border-radius: 24px; max-width: 420px; padding: 24px 20px; gap: 12px; }
+  .game-play-page { min-height: calc(100dvh - var(--header-height) - var(--space-8)); }
 }
 
 @media (max-width: 767px) {
   .result-overlay { align-items: center; padding: 16px 12px; }
   .result-panel { border-radius: 24px; padding: 24px 20px; gap: 12px; }
+}
+
+@media (max-width: 360px) {
+  .result-panel { padding: 16px; gap: 8px; }
+  .panda-celebrate { font-size: 3rem; }
+}
+
+@media (max-height: 500px) {
+  .result-overlay { padding: 6px 12px; }
+  .result-panel {
+    max-height: calc(100dvh - 12px);
+    padding: 6px 16px;
+    gap: 4px;
+    border-radius: 18px;
+  }
+  .panda-celebrate { display: none; }
+  .congrats-text { font-size: 1.25rem; }
+  .result-panel :deep(.star-rating.size-lg .star) { font-size: 2.15rem; }
+  .star-progress-text { margin: 0; line-height: 1.25; }
+  .record-badge,
+  .perfect-badge { margin: 0; padding: 2px 9px; font-size: 0.72rem; line-height: 1.2; }
+  .sticker-award { padding: 4px 12px; border-radius: 12px; }
+  .sticker-emoji { font-size: 1.3rem; }
+  .sticker-name { font-size: 0.82rem; }
+  .stats { gap: 20px; }
+  .stat-value { font-size: 1.05rem; line-height: 1.2; }
+  .stat-label { font-size: 0.68rem; }
+  .score-breakdown { margin: 0; }
+  .actions {
+    position: sticky;
+    bottom: -10px;
+    z-index: 2;
+    gap: 8px;
+    padding-top: 4px;
+    background: var(--color-surface, #fff);
+  }
+  .btn { padding: 6px 14px; font-size: 0.85rem; border-radius: 10px; }
 }
 </style>

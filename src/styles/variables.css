@@ -104,3 +104,11 @@
     --header-height: calc(64px + var(--safe-area-top));
   }
 }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    /* Phone landscape: replace the tall bottom tab bar with compact header links. */
+    --header-height: calc(48px + var(--safe-area-top));
+    --mobile-nav-height: 0px;
+  }
+}

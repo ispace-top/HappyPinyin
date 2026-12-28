@@ -80,4 +80,8 @@ const route = useRoute()
     display: none;
   }
 }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .mobile-nav { display: none; }
+}
 </style>

@@ -160,4 +160,12 @@ const { isAutoMode, toggle } = useAudioMode()
   .audio-toggle { min-width: 36px; justify-content: center; padding: var(--space-1); }
   .header-nav { display: none; }
 }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .header-nav { display: flex; gap: 0; }
+  .nav-link { padding: 4px 6px; font-size: 0.78rem; }
+  .header-right { gap: var(--space-2); }
+  .audio-toggle { height: 32px; }
+  .header-inner { padding: 0 var(--space-3); }
+}
 </style>

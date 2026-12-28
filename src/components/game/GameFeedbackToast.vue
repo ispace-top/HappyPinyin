@@ -44,7 +44,7 @@ const starUp = computed(() =>
 <style scoped>
 .game-feedback-toast {
   position: fixed;
-  top: 70px;
+  top: calc(var(--header-height, 56px) + 8px);
   left: 50%;
   z-index: 300;
   display: flex;
@@ -106,7 +106,6 @@ const starUp = computed(() =>
 
 @media (max-width: 420px) {
   .game-feedback-toast {
-    top: 64px;
     padding: 8px 13px;
     font-size: 0.85rem;
     gap: 5px;

@@ -219,6 +219,7 @@ watch(() => state.currentRound, () => {
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-text-primary, #333);
+  white-space: nowrap;
 }
 
 .replay-btn {
@@ -260,16 +261,19 @@ watch(() => state.currentRound, () => {
   padding: 20px 0;
   width: 100%;
   max-width: 500px;
+  min-width: 0;
 }
 
-.card-cols-3 { grid-template-columns: repeat(3, 1fr); }
-.card-cols-4 { grid-template-columns: repeat(4, 1fr); }
-.card-cols-5, .card-cols-6 { grid-template-columns: repeat(3, 1fr); }
+.card-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card-cols-5, .card-cols-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .pinyin-card {
   position: relative;
-  width: 80px;
-  height: 80px;
+  width: min(80px, 100%);
+  aspect-ratio: 1;
+  height: auto;
+  max-width: 80px;
   border-radius: 16px;
   border: 2px solid var(--color-divider, #e0e0e0);
   background: linear-gradient(145deg, #FFFFFF, #F5F7FA);
@@ -370,13 +374,36 @@ watch(() => state.currentRound, () => {
 
 @media (min-width: 600px) {
   .bubble-grid { max-width: 600px; }
-  .card-cols-5, .card-cols-6 { grid-template-columns: repeat(4, 1fr); }
+  .card-cols-5, .card-cols-6 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (min-width: 768px) {
-  .pinyin-card { width: 96px; height: 96px; }
+  .pinyin-card { width: min(96px, 100%); max-width: 96px; }
   .card-text { font-size: 1.8rem; }
   .card-emoji { font-size: 0.85rem; }
   .bubble-grid { gap: 28px; }
+}
+
+@media (max-height: 500px) {
+  .gameplay { gap: 8px; padding: 8px 16px; }
+  .panda-emoji { font-size: 1.8rem; }
+  .panda-bubble { padding: 4px 10px; font-size: 0.85rem; }
+  .replay-btn { font-size: 1.1rem; }
+  .round-text { font-size: 0.72rem; }
+  .round-dots { gap: 3px; }
+  .dot { width: 6px; height: 6px; }
+  .card-grid { gap: 10px; padding: 4px 0; }
+  .bubble-grid { gap: 8px; padding: 4px 0; }
+  .card-text { font-size: 1.45rem; }
+  .gameplay :deep(.bubble) { width: 60px; height: 60px; }
+}
+
+@media (max-width: 360px) {
+  .hud { gap: 6px; }
+  .panda-area { gap: 6px; }
+  .panda-emoji { font-size: 2rem; }
+  .panda-bubble { padding: 6px 10px; font-size: 0.9rem; }
+  .round-dots { gap: 2px; }
+  .dot { width: 5px; height: 5px; }
 }
 </style>
