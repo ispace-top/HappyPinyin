@@ -5,10 +5,7 @@ import { ROUNDS_PER_GAME } from '@/utils/scoring'
 import type { useGameEngine } from '@/composables/useGameEngine'
 import BubbleItem from './BubbleItem.vue'
 import ProgressBar from './ProgressBar.vue'
-import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
-
-const speechSupported = speechService.isSupported()
 
 const props = defineProps<{
   engine: ReturnType<typeof useGameEngine>
@@ -100,11 +97,6 @@ watch(() => state.currentRound, () => {
 
 <template>
   <div class="gameplay">
-    <!-- TTS not supported warning -->
-    <div v-if="!speechSupported" class="tts-warning">
-      ⚠️ 你的浏览器不支持语音功能，请在爸爸妈妈的帮助下使用 Chrome 或 Edge 浏览器打开
-    </div>
-
     <!-- Panda HUD -->
     <div class="hud">
       <div class="panda-area">

@@ -6,9 +6,13 @@ import { useAudioMode } from '@/composables/useAudioMode'
 import { initials } from '@/data/initials'
 import { allFinals } from '@/data/finals'
 import { medialDisplay, finalDisplay, pinyinToSpeech } from '@/utils/pinyinFilter'
-import { getAudioPath } from '@/services/pinyinAudio'
+import { getAudioPath, getToneNameAudioPath } from '@/services/pinyinAudio'
 import { formatResultSyllable } from '@/utils/toneMark'
-import { getSyllableInfo, getCharSpeech } from '@/utils/syllableChars'
+import {
+  getSyllableInfo,
+  getSyllableSpeechAudioPath,
+  getSyllableSpeechText,
+} from '@/utils/syllableChars'
 import type { PinyinElement } from '@/types/pinyin'
 import BuilderStepper from '@/components/builder/BuilderStepper.vue'
 import MedialChips from '@/components/builder/MedialChips.vue'
@@ -143,13 +147,17 @@ function playResultSequence() {
   const ttsTexts: string[] = []
 
   const toneNames: Record<number, string> = { 1: '一声', 2: '二声', 3: '三声', 4: '四声' }
-  if (state.selectedTone !== null) ttsTexts.push(toneNames[state.selectedTone] ?? '')
+  if (state.selectedTone !== null) {
+    const tonePath = getToneNameAudioPath(state.selectedTone)
+    if (tonePath) audioPaths.push(tonePath)
+    ttsTexts.push(toneNames[state.selectedTone] ?? '')
+  }
 
   const charInfo = getSyllableInfo(resultSyllable.value)
   if (charInfo) {
-    ttsTexts.push(getCharSpeech(resultSyllable.value))
-    ttsTexts.push(charInfo[1])
-    ttsTexts.push(charInfo[2])
+    const speechPath = getSyllableSpeechAudioPath(resultSyllable.value)
+    if (speechPath) audioPaths.push(speechPath)
+    ttsTexts.push(getSyllableSpeechText(resultSyllable.value))
   }
 
   playAudioSequence(audioPaths, ttsTexts, { rate: 0.5 })
@@ -235,6 +243,7 @@ const initialItems = computed(() =>
         v-if="resultCharInfo"
         variant="result"
         :element="{} as any"
+        @play-result="speakResult"
         :resultData="{
           processText: selectionPreview,
           syllable: displayResult,

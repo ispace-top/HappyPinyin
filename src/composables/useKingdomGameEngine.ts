@@ -9,7 +9,15 @@ import { calculateScoreAward, calculateStars, getStickerGrade } from '@/utils/sc
 import { initials } from '@/data/initials'
 import { singleFinals, compoundFinals } from '@/data/finals'
 import { syllableCombinations } from '@/data/syllableCombinations'
-import { getBestSpeech, getSyllableInfo, getToneSpeech } from '@/utils/syllableChars'
+import {
+  getBestSpeech,
+  getBestSpeechKey,
+  getSyllableInfo,
+  getSyllableSpeechAudioPath,
+  getSyllableSpeechText,
+  getToneSpeech,
+  getToneSpeechKey,
+} from '@/utils/syllableChars'
 import { getAvailableMedials, medialDisplay } from '@/utils/pinyinFilter'
 
 interface RoundData {
@@ -233,17 +241,35 @@ export function useKingdomGameEngine(gameConfig: Ref<GameConfig | null>) {
     stopAudio()
 
     if ((config.mechanic === 'spelling' || config.mechanic === 'typing') && round.targetSyllable) {
-    // Play the Chinese character pronunciation (TTS), not the spelling
-    // The child hears the character and must figure out the initial+final
-    const syllable = round.targetSyllable
-    const decomp = findSyllableDecomp(syllable)
-    const charText = decomp
-      ? round.targetTone === undefined
-        ? getBestSpeech(decomp.toneVariants, syllable)
-        : getToneSpeech(decomp.toneVariants, round.targetTone, syllable)
-      : syllable
-    speechService.speak(charText, { rate: 0.7, pitch: 1.1 })
-  } else {
+      // Play the Chinese character + example words, not the spelling. The
+      // bundled clip is primary so Android/HarmonyOS devices without a zh-CN
+      // speech engine still hear the prompt and replay button.
+      const syllable = round.targetSyllable
+      const decomp = findSyllableDecomp(syllable)
+      const speechKey = decomp
+        ? round.targetTone === undefined
+          ? getBestSpeechKey(decomp.toneVariants)
+          : getToneSpeechKey(decomp.toneVariants, round.targetTone)
+        : null
+      const fallbackText = decomp
+        ? round.targetTone === undefined
+          ? getBestSpeech(decomp.toneVariants, syllable)
+          : getToneSpeech(decomp.toneVariants, round.targetTone, syllable)
+        : syllable
+      const audioPath = speechKey ? getSyllableSpeechAudioPath(speechKey) : null
+      if (audioPath) {
+        playAudio(audioPath).then((result) => {
+          if (result === 'failed') {
+            speechService.speak(
+              speechKey ? getSyllableSpeechText(speechKey) : fallbackText,
+              { rate: 0.7, pitch: 1.1 }
+            )
+          }
+        })
+      } else {
+        speechService.speak(speechKey ? getSyllableSpeechText(speechKey) : fallbackText, { rate: 0.7, pitch: 1.1 })
+      }
+    } else {
       // For recognition/bubble/typing, play local audio or TTS
       const audioPath = getAudioPath(round.target.category, round.target.text)
       if (audioPath) {

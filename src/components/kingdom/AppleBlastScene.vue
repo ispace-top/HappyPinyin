@@ -36,8 +36,16 @@ const SPARKS = Array.from({ length: 18 }, (_, index) => {
     <span class="cloud cloud-two" aria-hidden="true" />
 
     <div class="clue-strip">
-      <button class="clue-listen" type="button" aria-label="重听读音" @click="$emit('replay')">🔊</button>
-      <div class="clue-copy">
+      <button class="clue-listen" type="button" aria-label="重听读音" @click.stop="$emit('replay')">🔊</button>
+      <div
+        class="clue-copy"
+        role="button"
+        tabindex="0"
+        aria-label="朗读生字和词语"
+        @click="$emit('replay')"
+        @keydown.enter.prevent="$emit('replay')"
+        @keydown.space.prevent="$emit('replay')"
+      >
         <p class="clue-line">听一听，输入拼音，打中「<b>{{ character }}</b>」苹果</p>
         <p v-if="words" class="clue-words">{{ words }}</p>
       </div>
@@ -165,7 +173,7 @@ const SPARKS = Array.from({ length: 18 }, (_, index) => {
 .clue-listen:hover { transform: scale(1.08); background: #fff; }
 .clue-listen:active { transform: scale(0.92); }
 
-.clue-copy { text-align: left; min-width: 0; }
+.clue-copy { text-align: left; min-width: 0; cursor: pointer; }
 
 .clue-line {
   margin: 0;

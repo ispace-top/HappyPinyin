@@ -74,7 +74,7 @@ watch(() => props.feedbackState, (state) => {
 </script>
 
 <template>
-  <div class="char-object" :class="`feedback-${feedbackState}`">
+  <div class="char-object" :class="`feedback-${feedbackState}`" @click="$emit('replay')">
     <div class="apple-stage">
       <span class="apple-halo" aria-hidden="true" />
       <div class="object-body">
@@ -109,7 +109,7 @@ watch(() => props.feedbackState, (state) => {
         <span v-if="points > 0" class="score-pop" aria-hidden="true">+{{ points }}</span>
       </template>
     </div>
-    <button class="object-speaker" type="button" @click="$emit('replay')" aria-label="重听发音">
+    <button class="object-speaker" type="button" @click.stop="$emit('replay')" aria-label="重听发音">
       🔊
     </button>
     <span v-if="words" class="object-words">{{ words }}</span>
@@ -122,6 +122,7 @@ watch(() => props.feedbackState, (state) => {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  cursor: pointer;
 }
 
 .apple-stage {

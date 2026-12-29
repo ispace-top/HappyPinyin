@@ -1,6 +1,6 @@
 # 手机 / 平板 App
 
-快乐拼音使用 [Capacitor 7](https://capacitorjs.com/) 把同一份 Vue 应用打包为 Android 与 iOS 原生应用。应用内已包含完整前端、拼音音频和图标，不需要再部署服务器。
+快乐拼音使用 [Capacitor 7](https://capacitorjs.com/) 把同一份 Vue 应用打包为 Android 与 iOS 原生应用。应用内已包含完整前端、内置发音音频和图标，不需要再部署服务器。
 
 ## 直接安装
 
@@ -24,7 +24,7 @@
 2. 点击分享按钮 → **添加到主屏幕**。
 3. 以后从主屏幕图标启动，就是没有浏览器地址栏的全屏体验；进度保存在本机。
 
-网站包含 Web App Manifest 和 Service Worker：图标、已访问页面、已听过的音频会进入离线缓存。首次打开仍需联网；例字朗读依赖系统中文语音。
+网站包含 Web App Manifest 和 Service Worker：图标、页面以及全部内置发音音频（示范、口诀、拼读、声调名、例字和词语）会进入离线缓存。首次打开仍需联网；朗读不依赖系统中文语音，浏览器 TTS 仅作本地音频缺失时的后备。
 
 原生 iOS 工程在 [`ios/`](../ios/) 中，但 **App Store / TestFlight 发布需要 Apple Developer Program 的签名证书**，仓库不包含这些私密凭据，所以目前不能直接提供可安装的 App Store 版本。详见下面的「iOS 原生构建」。
 

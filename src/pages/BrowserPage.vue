@@ -5,7 +5,7 @@ import { singleFinals, compoundFinals } from '@/data/finals'
 import { wholeSyllables } from '@/data/wholeSyllables'
 import { useSpeech } from '@/composables/useSpeech'
 import { descriptionToSpeech } from '@/utils/pinyinFilter'
-import { getAudioPath } from '@/services/pinyinAudio'
+import { getAudioPath, getDescriptionAudioPath } from '@/services/pinyinAudio'
 import type { PinyinElement, PinyinCategory } from '@/types/pinyin'
 import PinyinCard from '@/components/common/PinyinCard.vue'
 
@@ -19,7 +19,7 @@ const tabs: { key: Tab; label: string; count: number }[] = [
 ]
 
 const activeTab = ref<Tab>('initial')
-const { speakSequence, playAudioThenSpeak } = useSpeech()
+const { speakSequence, playAudioSequence } = useSpeech()
 
 const currentItems = computed<PinyinElement[]>(() => {
   switch (activeTab.value) {
@@ -43,8 +43,10 @@ function handleCardClick(element: PinyinElement) {
   }
 
   const audioPath = getAudioPath(element.category, element.text)
-  if (audioPath) {
-    playAudioThenSpeak(audioPath, ttsTexts, { rate: 0.6 })
+  const descriptionPath = getDescriptionAudioPath(element.category, element.text)
+  const audioPaths = [audioPath, descriptionPath].filter((path): path is string => path !== null)
+  if (audioPaths.length > 0) {
+    playAudioSequence(audioPaths, ttsTexts, { rate: 0.6 })
   } else {
     speakSequence([element.pronunciation, ...ttsTexts], { rate: 0.6 })
   }

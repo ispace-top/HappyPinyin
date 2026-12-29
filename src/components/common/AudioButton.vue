@@ -4,20 +4,30 @@ import { useSpeech } from '@/composables/useSpeech'
 
 const props = defineProps<{
   text: string
+  audioPath?: string | null
   disabled?: boolean
   subtle?: boolean
   customAction?: boolean
 }>()
 
 const emit = defineEmits<{ click: [] }>()
-const { speak, isSpeaking, isSupported } = useSpeech()
+const { speak, playAudio, isSpeaking, isSupported } = useSpeech()
 
-const speaking = computed(() => isSpeaking(props.text))
+const speaking = computed(() =>
+  props.audioPath ? isSpeaking(props.audioPath) : isSpeaking(props.text)
+)
+// Local clips work even when the browser has no speech engine (common on
+// Android/HarmonyOS). Only a pure-TTS button needs isSupported().
+const canPlay = computed(() => Boolean(props.audioPath) || props.customAction || isSupported)
 
 function handleClick() {
   if (props.disabled) return
   if (props.customAction) {
     emit('click')
+    return
+  }
+  if (props.audioPath) {
+    playAudio(props.audioPath, props.text, { rate: 0.6 })
     return
   }
   speak(props.text, { rate: 0.6 })
@@ -27,13 +37,13 @@ function handleClick() {
 <template>
   <button
     class="audio-btn"
-    :class="{ speaking, disabled: disabled || !isSupported, subtle }"
-    :disabled="disabled || !isSupported"
-    :title="isSupported ? '点击发音' : '您的浏览器不支持语音'"
-    :aria-label="isSupported ? '播放发音' : '浏览器不支持语音'"
+    :class="{ speaking, disabled: disabled || !canPlay, subtle }"
+    :disabled="disabled || !canPlay"
+    :title="canPlay ? '点击发音' : '您的浏览器不支持语音'"
+    :aria-label="canPlay ? '播放发音' : '浏览器不支持语音'"
     @click.stop="handleClick"
   >
-    <span class="speaker-icon">{{ isSupported ? (speaking ? '🔊' : '🔈') : '🔇' }}</span>
+    <span class="speaker-icon">{{ canPlay ? (speaking ? '🔊' : '🔈') : '🔇' }}</span>
     <span v-if="speaking" class="wave-ring" />
   </button>
 </template>

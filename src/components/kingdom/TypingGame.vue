@@ -9,7 +9,6 @@ import FallingCard from '@/components/kingdom/FallingCard.vue'
 import AppleBlastScene from '@/components/kingdom/AppleBlastScene.vue'
 import FrogRiverScene from '@/components/kingdom/FrogRiverScene.vue'
 import PinyinKeyboard from '@/components/kingdom/PinyinKeyboard.vue'
-import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
 import { getBestChar, getBestEntry, getToneEntry } from '@/utils/syllableChars'
 import { syllableCombinations } from '@/data/syllableCombinations'
@@ -26,8 +25,6 @@ const emit = defineEmits<{
 
 const state = props.engine.state
 const currentRoundData = props.engine.currentRoundData
-
-const speechSupported = speechService.isSupported()
 
 const progressColor = '#F0C75E'
 const typedText = ref('')
@@ -191,10 +188,6 @@ watch(() => state.currentRound, () => {
     />
     <!-- Top section: fills space above keyboard -->
     <div class="top-section">
-      <div v-if="!speechSupported" class="tts-warning">
-        ⚠️ 你的浏览器不支持语音功能
-      </div>
-
       <div class="hud">
         <div class="panda-area">
           <span class="panda-emoji">🐼</span>

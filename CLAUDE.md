@@ -83,10 +83,11 @@ stickers and audio fallback). There is no linter currently configured.
 
 ### Speech & Audio
 
-**TTS fallback chain** (`useSpeech.ts` → `speechService.ts` + `pinyinAudio.ts`):
-1. Try local MP3 from `/public/audio/{initials|finals|whole-syllables}/{text}*.mp3` (`pinyinAudio.ts` owns the `ü→v` mapping and whole-syllable `*1.mp3` naming).
-2. Fall back to browser `SpeechSynthesis` API (zh-CN voice, rate 0.7).
-3. `pinyinToSpeech()` in `pinyinFilter.ts` translates Latin pinyin letters to Chinese characters so TTS reads "b" as "播" not "bee".
+**Bundled speech first** (`useSpeech.ts` → `speechService.ts` + `pinyinAudio.ts`):
+1. All primary speech is local MP3 in `public/audio/`: pinyin letters (`initials`, `finals`, `whole-syllables`), 读一读 mnemonics (`descriptions`), tone names (`tones`), and one character + words clip per tone-marked syllable (`syllables/<ascii-slug>.mp3`, e.g. `bā → ba1.mp3`). `pinyinAudio.ts` owns the path helpers; `syllableChars.ts` owns slugs, the speech text, and the clip list.
+2. Play the local clip(s) first. Only a missing/failed clip falls back to browser `SpeechSynthesis` (zh-CN voice); many Android/HarmonyOS browsers have no usable zh-CN voice, so never move core speech back to TTS-only. `AudioButton` must stay enabled when it has an `audioPath` or `customAction` even if `speechSynthesis` is absent.
+3. `playAudioSequence()` does not call TTS after local clips all succeed; its texts are fallback-only. `pinyinToSpeech()` in `pinyinFilter.ts` converts Latin pinyin in fallback text to Chinese characters.
+4. Regenerate speech MP3s on macOS with `npx vite-node scripts/generate-speech-audio.ts` (`say -v Tingting` + `ffmpeg`); the generated files are committed, so builds do not run this script. `tests/bundled-audio.test.ts` asserts every required clip exists.
 
 `pinyinAudio.ts` returns `'ended' | 'failed' | 'cancelled'`; older audio requests are resolved as cancelled so their callbacks cannot start TTS for a new round. `useSpeech.ts` uses a generation guard and falls back to TTS if the local clip fails. `sfxManager.play()` lazily preloads its buffers on the first user gesture.
 

@@ -861,17 +861,12 @@ export function getBestEntry(toneVariants: readonly [string, string, string, str
 
 /**
  * Like getBestChar but prefers speech hints for TTS-friendly pronunciation.
- * For characters with word examples, speaks "char，word1，word2"
+ * For characters with word examples, speaks "char，word1，word2".
  */
 export function getBestSpeech(toneVariants: readonly [string, string, string, string], fallback: string): string {
   for (const variant of toneVariants) {
-    const hint = SPEECH_HINTS[variant]
-    if (hint) return hint
-    const entry = ALL_SYLLABLE_DATA[variant]
-    if (entry) {
-      const [char, w1, w2] = entry
-      return [char, w1, w2].filter(Boolean).join('，')
-    }
+    const text = syllableSpeechText(variant)
+    if (text) return text
   }
   return fallback
 }
@@ -894,9 +889,88 @@ export function getToneSpeech(
 ): string {
   const variant = toneVariants[toneIndex]
   if (!variant) return fallback
-  const hint = SPEECH_HINTS[variant]
-  if (hint) return hint
-  const entry = getSyllableInfo(variant)
-  if (entry) return entry.filter(Boolean).join('，')
-  return fallback
+  return syllableSpeechText(variant) ?? fallback
+}
+
+const TONE_MARK_CHARS: Record<string, [string, number]> = {
+  'ā': ['a', 1], 'á': ['a', 2], 'ǎ': ['a', 3], 'à': ['a', 4],
+  'ē': ['e', 1], 'é': ['e', 2], 'ě': ['e', 3], 'è': ['e', 4],
+  'ī': ['i', 1], 'í': ['i', 2], 'ǐ': ['i', 3], 'ì': ['i', 4],
+  'ō': ['o', 1], 'ó': ['o', 2], 'ǒ': ['o', 3], 'ò': ['o', 4],
+  'ū': ['u', 1], 'ú': ['u', 2], 'ǔ': ['u', 3], 'ù': ['u', 4],
+  'ǖ': ['v', 1], 'ǘ': ['v', 2], 'ǚ': ['v', 3], 'ǜ': ['v', 4],
+  'ü': ['v', 0],
+}
+
+/** ASCII-safe audio file slug for a tone-marked syllable: bā → ba1, nǚ → nv3, lüè → lve4. */
+export function syllableAudioSlug(syllable: string): string {
+  let base = ''
+  let tone = 0
+  for (const ch of syllable) {
+    const mapped = TONE_MARK_CHARS[ch]
+    if (mapped) {
+      base += mapped[0]
+      if (mapped[1]) tone = mapped[1]
+    } else {
+      base += ch
+    }
+  }
+  return `${base}${tone || ''}`
+}
+
+function syllableSpeechText(toneMarkedSyllable: string): string | null {
+  const hint = SPEECH_HINTS[toneMarkedSyllable]
+  const entry = ALL_SYLLABLE_DATA[toneMarkedSyllable]
+  if (!hint && !entry) return null
+
+  const parts: string[] = []
+  if (hint) parts.push(hint)
+  else if (entry?.[0]) parts.push(entry[0])
+  if (entry) {
+    for (const word of [entry[1], entry[2]]) {
+      if (word && !parts.includes(word)) parts.push(word)
+    }
+  }
+  return parts.join('，')
+}
+
+/**
+ * Full speech for a syllable: spoken character context followed by its example
+ * words. The text is shared by the bundled clip generator and the TTS fallback.
+ */
+export function getSyllableSpeechText(toneMarkedSyllable: string): string {
+  return syllableSpeechText(toneMarkedSyllable) ?? toneMarkedSyllable
+}
+
+/** Bundled character + words clip, played before any browser TTS fallback. */
+export function getSyllableSpeechAudioPath(toneMarkedSyllable: string): string | null {
+  if (!syllableSpeechText(toneMarkedSyllable)) return null
+  return `/audio/syllables/${syllableAudioSlug(toneMarkedSyllable)}.mp3`
+}
+
+/** First tone variant with speech content (character/words or a speech hint). */
+export function getBestSpeechKey(toneVariants: readonly [string, string, string, string]): string | null {
+  for (const variant of toneVariants) {
+    if (syllableSpeechText(variant)) return variant
+  }
+  return null
+}
+
+/** Speech key for the specific tone a round asks the child to choose. */
+export function getToneSpeechKey(
+  toneVariants: readonly [string, string, string, string],
+  toneIndex: number
+): string | null {
+  const variant = toneVariants[toneIndex]
+  return variant && syllableSpeechText(variant) ? variant : null
+}
+
+/** Every bundled character + words clip, used by the generator and regression tests. */
+export function getSyllableSpeechEntries(): Array<{ syllable: string; text: string; path: string }> {
+  const keys = new Set([...Object.keys(ALL_SYLLABLE_DATA), ...Object.keys(SPEECH_HINTS)])
+  return [...keys].sort().map((syllable) => ({
+    syllable,
+    text: getSyllableSpeechText(syllable),
+    path: `/audio/syllables/${syllableAudioSlug(syllable)}.mp3`,
+  }))
 }

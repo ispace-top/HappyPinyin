@@ -65,8 +65,16 @@ const finishFlagStyle = computed(() => {
     <span class="sky-cloud cloud-two" aria-hidden="true" />
 
     <div class="frog-header">
-      <button class="frog-listener" type="button" aria-label="重听读音" @click="$emit('replay')">🔊</button>
-      <div class="frog-prompt">
+      <button class="frog-listener" type="button" aria-label="重听读音" @click.stop="$emit('replay')">🔊</button>
+      <div
+        class="frog-prompt"
+        role="button"
+        tabindex="0"
+        aria-label="朗读生字和词语"
+        @click="$emit('replay')"
+        @keydown.enter.prevent="$emit('replay')"
+        @keydown.space.prevent="$emit('replay')"
+      >
         <p class="frog-rule">输入拼音，帮小青蛙跳过河</p>
         <p class="frog-question"><b>{{ character }}</b><span v-if="words">{{ words }}</span></p>
       </div>
@@ -202,7 +210,7 @@ const finishFlagStyle = computed(() => {
 .frog-listener:hover { transform: scale(1.08); background: #fff; }
 .frog-listener:active { transform: scale(0.92); }
 
-.frog-prompt { flex: 1; min-width: 0; }
+.frog-prompt { flex: 1; min-width: 0; cursor: pointer; }
 
 .frog-rule {
   margin: 0;

@@ -7,7 +7,14 @@ import ProgressBar from '@/components/game/ProgressBar.vue'
 import GameScoreBar from '@/components/game/GameScoreBar.vue'
 import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
-import { getBestChar, getBestEntry } from '@/utils/syllableChars'
+import {
+  getBestChar,
+  getBestEntry,
+  getBestSpeechKey,
+  getSyllableSpeechAudioPath,
+  getSyllableSpeechText,
+  getToneSpeechKey,
+} from '@/utils/syllableChars'
 import { syllableCombinations } from '@/data/syllableCombinations'
 import { play as playAudio, getAudioPath } from '@/services/pinyinAudio'
 import { formatResultSyllable } from '@/utils/toneMark'
@@ -27,8 +34,6 @@ const emit = defineEmits<{
 
 const state = props.engine.state
 const currentRoundData = props.engine.currentRoundData
-
-const speechSupported = speechService.isSupported()
 
 const progressColor = '#6C9BD2'
 const selectedInitial = ref<string | null>(null)
@@ -82,6 +87,9 @@ function handleSelectMedial(id: string) {
   if (!selectedInitial.value) return
   selectedMedial.value = id
   selectedFinal.value = null
+  const round = currentRoundData.value
+  const elem = round?.medialOptions?.find(o => o.id === id)
+  if (elem && elem.id !== 'medial-none') tapPlay(getAudioPath('final', elem.text))
 }
 
 function handleSelectFinal(id: string) {
@@ -129,8 +137,30 @@ async function playSpellingResult(initId: string, medialId: string | null, final
     if (result === 'failed') break
   }
 
-  // After the sound-by-sound demo, speak the resulting character.
-  speechService.speak(charText, { rate: 0.7, pitch: 1.1 })
+  // After the sound-by-sound demo, read the resulting character and its words.
+  // The bundled clip is primary; TTS is only a fallback for missing/unplayable
+  // local files (some Android/HarmonyOS browsers have no usable zh-CN voice).
+  const speechKey = decomp
+    ? round.targetTone === undefined
+      ? getBestSpeechKey(decomp.toneVariants)
+      : getToneSpeechKey(decomp.toneVariants, round.targetTone)
+    : null
+  const speechText = speechKey ? getSyllableSpeechText(speechKey) : charText
+  const speechPath = speechKey ? getSyllableSpeechAudioPath(speechKey) : null
+
+  if (speechPath) {
+    if (!alive) return false
+    const result = await playAudio(speechPath)
+    if (!alive) return false
+    if (result === 'cancelled') return false
+    if (result === 'failed') {
+      speechService.speak(speechText, { rate: 0.7, pitch: 1.1 })
+      await new Promise(resolve => setTimeout(resolve, 300))
+    }
+    return alive
+  }
+
+  speechService.speak(speechText, { rate: 0.7, pitch: 1.1 })
   await new Promise(resolve => setTimeout(resolve, 300))
   return alive
 }
@@ -210,10 +240,6 @@ watch(() => state.currentRound, () => {
       :points="state.lastScoreGain"
       :combo="state.combo"
     />
-    <div v-if="!speechSupported" class="tts-warning">
-      ⚠️ 你的浏览器不支持语音功能
-    </div>
-
     <div class="hud">
       <div class="panda-area">
         <span class="panda-emoji">🐼</span>
@@ -241,7 +267,15 @@ watch(() => state.currentRound, () => {
 
     <!-- Character Card -->
     <div v-if="currentRoundData?.targetSyllable" class="char-card" :class="`state-${feedbackState}`">
-      <div class="char-card-inner">
+      <div
+        class="char-card-inner"
+        role="button"
+        tabindex="0"
+        aria-label="朗读生字和词语"
+        @click="handleReplay"
+        @keydown.enter.prevent="handleReplay"
+        @keydown.space.prevent="handleReplay"
+      >
         <span class="char-big">{{ targetChar }}</span>
         <span v-if="targetWords.w1" class="char-words">{{ targetWords.w1 }} · {{ targetWords.w2 }}</span>
       </div>
@@ -394,6 +428,7 @@ watch(() => state.currentRound, () => {
   border: 2px solid rgba(108,155,210,0.2);
   box-shadow: 0 8px 32px rgba(108,155,210,0.12), 0 2px 8px rgba(0,0,0,0.04);
   transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  cursor: pointer;
 }
 
 .char-card.state-correct .char-card-inner {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PinyinElement } from '@/types/pinyin'
+import { getAudioPath } from '@/services/pinyinAudio'
 import AudioButton from './AudioButton.vue'
 
 const props = defineProps<{
@@ -18,10 +19,12 @@ const props = defineProps<{
 
 defineEmits<{
   select: []
+  playResult: []
 }>()
 
 // 优先使用 displayText 属性（用于显示），否则使用 text（用于音频路径查找）
 const displayText = computed(() => props.element.displayText ?? props.element.text)
+const audioPath = computed(() => getAudioPath(props.element.category, props.element.text))
 
 function pinyinFontSize(text: string): string {
   const len = text.length
@@ -60,6 +63,12 @@ function descriptionColor(category: string, subCategory?: string): string {
     v-if="variant === 'result' && resultData"
     class="pinyin-card result-card"
     :style="{ '--card-gradient': cardGradient('final', 'compound') }"
+    role="button"
+    tabindex="0"
+    :aria-label="`朗读生字 ${resultData.character} 和词语`"
+    @click="$emit('playResult')"
+    @keydown.enter.prevent="$emit('playResult')"
+    @keydown.space.prevent="$emit('playResult')"
   >
     <p class="result-process">{{ resultData.processText }}</p>
     <p class="result-syllable-main">{{ resultData.syllable }}</p>
@@ -82,8 +91,11 @@ function descriptionColor(category: string, subCategory?: string): string {
     <span v-if="element.emoji" class="card-emoji" aria-hidden="true">{{ element.emoji }}</span>
     <p class="pinyin-text" :style="{ fontSize: pinyinFontSize(displayText) }">{{ displayText }}</p>
     <p v-if="element.description" class="pinyin-desc">{{ element.description }}</p>
-    <AudioButton v-if="variant === 'select'" :text="element.pronunciation" />
-    <AudioButton v-else :text="element.pronunciation" subtle />
+    <AudioButton
+      :text="element.pronunciation"
+      :audio-path="audioPath"
+      :subtle="variant !== 'select'"
+    />
   </div>
 </template>
 
@@ -178,7 +190,7 @@ function descriptionColor(category: string, subCategory?: string): string {
   padding: var(--space-6) var(--space-5);
   border: 3px solid var(--color-brand-orange-light);
   box-shadow: var(--shadow-elevated);
-  cursor: default;
+  cursor: pointer;
   gap: var(--space-3);
   animation: resultAppear 0.5s var(--ease-bounce);
   max-width: 400px;
