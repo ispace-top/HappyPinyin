@@ -54,12 +54,14 @@ export function onEnd(cb: () => void): () => void {
   }
 }
 
+const FINAL_FILE_NAMES: Record<string, string> = { 'ü': 'v', 'üe': 've', 'ün': 'vn' }
+
 export function getAudioPath(category: 'initial' | 'final' | 'wholeSyllable', text: string): string | null {
   if (category === 'initial') {
     return `/audio/initials/${text}.mp3`
   }
   if (category === 'final') {
-    const mapping: Record<string, string> = { 'ü': 'v', 'üe': 've', 'ün': 'vn' }
+    const mapping: Record<string, string> = FINAL_FILE_NAMES
     const mapped = mapping[text] ?? text
     return `/audio/finals/${mapped}.mp3`
   }
@@ -67,4 +69,23 @@ export function getAudioPath(category: 'initial' | 'final' | 'wholeSyllable', te
     return `/audio/whole-syllables/${text}1.mp3`
   }
   return null
+}
+
+/**
+ * Bundled mnemonic clip for a 读一读 card, so card clicks do not depend on
+ * browser speech synthesis (many Android/HarmonyOS builds ship no zh-CN voice).
+ */
+export function getDescriptionAudioPath(
+  category: 'initial' | 'final' | 'wholeSyllable',
+  text: string
+): string | null {
+  if (category === 'initial') return `/audio/descriptions/initial-${text}.mp3`
+  if (category === 'final') return `/audio/descriptions/final-${FINAL_FILE_NAMES[text] ?? text}.mp3`
+  if (category === 'wholeSyllable') return `/audio/descriptions/whole-${text}.mp3`
+  return null
+}
+
+export function getToneNameAudioPath(tone: number): string | null {
+  if (tone < 1 || tone > 4) return null
+  return `/audio/tones/tone-${tone}.mp3`
 }

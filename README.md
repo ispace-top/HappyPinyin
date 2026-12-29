@@ -110,15 +110,15 @@
 
 ### 🎧 发音说明
 
-- 声母、韵母、整体认读音节的示范音频随项目提供，位于 [`public/audio/`](public/audio/)。
-- 拼读、例字和词语朗读使用浏览器内置的 **Web Speech API（SpeechSynthesis）**。这部分的音色和可用性由浏览器及操作系统决定，建议使用较新的 Chrome、Edge 或 Safari，并确认系统已安装中文语音。
-- 如果页面需要先把朗读功能“叫醒”，先点击一次页面上的喇叭按钮即可。
+- 声母、韵母、整体认读音节的示范发音、助记口诀、拼读过程、声调名、例字和词语朗读音频都随项目内置，位于 [`public/audio/`](public/audio/)。
+- 播放优先使用这些内置 MP3，**不依赖浏览器或系统的中文语音包**；在华为等没有可用中文 TTS 的设备上也能完整朗读。浏览器自带的 **Web Speech API（SpeechSynthesis）** 只在本地音频缺失或播放失败时作为后备。
+- 如果系统限制了自动播放，先点击一次页面上的喇叭按钮即可。
 
 ## 📱 手机和平板 App
 
 不想配置服务器？直接安装即可使用：
 
-- **Android**：[下载 HappyPinyin-android.apk](https://github.com/ispace-top/HappyPinyin/releases/latest/download/HappyPinyin-android.apk)（Android 6.0+，手机和平板通用）。页面、游戏和本地拼音音频都打包在 App 里，安装后无需再部署；首次打开即可离线使用核心内容。
+- **Android**：[下载 HappyPinyin-android.apk](https://github.com/ispace-top/HappyPinyin/releases/latest/download/HappyPinyin-android.apk)（Android 6.0+，手机和平板通用）。页面、游戏和内置发音音频都打包在 App 里，安装后无需再部署；首次打开即可离线使用核心内容和完整朗读。
 - **iPhone / iPad**：用 Safari 打开 [hpinyin.vercel.app](https://hpinyin.vercel.app) → 分享 → **添加到主屏幕**。会以全屏 PWA 方式启动，并支持离线缓存。
 - **横竖屏**：手机和 iPad 都可以横竖屏切换；横屏时会自动压缩键盘/游戏布局，并在矮屏手机横屏时用紧凑页头导航替代底部标签栏。
 - Android 的 `aab`、源码打包、Android 签名密钥、iOS Xcode 工程和 App Store 签名说明，见 [手机 / 平板 App 文档](docs/mobile-app.md)。
@@ -133,17 +133,17 @@
 
 ```bash
 # 推荐固定版本，升级时再替换 tag
-docker pull wapedkj/happy-pinyin:0.13.1
-docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.13.1
+docker pull wapedkj/happy-pinyin:0.13.2
+docker run -d --name happy-pinyin --restart unless-stopped -p 8080:80 wapedkj/happy-pinyin:0.13.2
 # 打开 http://localhost:8080
 ```
 
-`latest` 跟随最新稳定 Release；`0.13.1` 是固定版本，还会提供 `0.13`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
+`latest` 跟随最新稳定 Release；`0.13.2` 是固定版本，还会提供 `0.13`、`0` 等滚动别名。也可以用仓库内的 [`docker-compose.yml`](docker-compose.yml)：
 
 ```bash
 docker compose up -d
 # 固定某个版本：
-HAPPY_PINYIN_TAG=0.13.1 docker compose up -d
+HAPPY_PINYIN_TAG=0.13.2 docker compose up -d
 
 docker compose down   # 停止并移除容器
 ```
@@ -178,7 +178,7 @@ docker run --rm -p 8080:80 happy-pinyin:local
 <details>
 <summary><b>点卡片后听不到声音？</b></summary>
 
-先单独点一下卡片上的喇叭按钮，确认浏览器允许播放声音。声母、韵母和整体认读音节的示范音频是项目自带的 MP3；例字和词语的朗读则依赖浏览器及系统中文字音。如果仍无声，请换用较新的 Chrome、Edge 或 Safari，并检查系统中文语音包。iOS 上通常需要先点一次发声按钮。
+先单独点一下卡片上的喇叭按钮，确认设备媒体音量没有静音。示范发音、拼读、例字和词语朗读都是项目自带的 MP3，不依赖系统中文语音包。如果仍无声，请确认浏览器允许该站点播放声音，或先点一次喇叭按钮解除自动播放限制。
 </details>
 
 <details>
@@ -202,7 +202,7 @@ docker run --rm -p 8080:80 happy-pinyin:local
 <details>
 <summary><b>可以离线使用吗？</b></summary>
 
-可以安装：Android 下载 APK 后，页面、游戏和本地拼音音频都在 App 里，无需部署即可使用；iPhone / iPad 可以在 Safari 里“添加到主屏幕”。Web 版也支持 PWA 与 Service Worker：首次联网打开后，会缓存已经访问过的页面和听过的本地音频，离线时仍能继续使用这些内容。例字、词语的朗读依赖系统中文语音，离线时能否使用取决于设备。
+可以安装：Android 下载 APK 后，页面、游戏和全部内置发音音频都在 App 里，无需部署即可使用；iPhone / iPad 可以在 Safari 里“添加到主屏幕”。Web 版也支持 PWA 与 Service Worker：首次联网打开后，会缓存页面、游戏和内置发音音频，离线时仍能继续使用；只有本地音频缺失时的 TTS 后备才取决于设备是否装有中文语音。
 </details>
 
 <details>

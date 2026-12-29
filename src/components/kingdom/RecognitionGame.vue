@@ -6,7 +6,6 @@ import BubbleItem from '@/components/game/BubbleItem.vue'
 import GameFeedbackToast from '@/components/game/GameFeedbackToast.vue'
 import ProgressBar from '@/components/game/ProgressBar.vue'
 import GameScoreBar from '@/components/game/GameScoreBar.vue'
-import { speechService } from '@/services/speechService'
 import { sfxManager } from '@/utils/sfxManager'
 
 const props = defineProps<{
@@ -20,8 +19,6 @@ const emit = defineEmits<{
 
 const state = props.engine.state
 const currentRoundData = props.engine.currentRoundData
-
-const speechSupported = speechService.isSupported()
 
 const isBubble = computed(() => props.config.mechanic === 'bubble')
 
@@ -108,10 +105,6 @@ watch(() => state.currentRound, () => {
       :points="state.lastScoreGain"
       :combo="state.combo"
     />
-    <div v-if="!speechSupported" class="tts-warning">
-      ⚠️ 你的浏览器不支持语音功能，请在爸爸妈妈的帮助下使用 Chrome 或 Edge 浏览器打开
-    </div>
-
     <div class="hud">
       <div class="panda-area">
         <span class="panda-emoji">🐼</span>

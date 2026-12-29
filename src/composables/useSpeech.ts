@@ -103,19 +103,29 @@ export function useSpeech() {
     }
 
     isSpeakingNow.value = true
+    let failed = false
     for (const audioPath of audioPaths) {
       speakingText.value = audioPath
       const result = await pinyinAudio.play(audioPath)
       if (current !== generation || result === 'cancelled') return
-      if (result === 'failed') break
+      if (result === 'failed') {
+        failed = true
+        break
+      }
     }
     if (current !== generation) return
 
-    if (texts.length === 0) {
+    // All clips played: do not read the same content again with TTS. The
+    // fallback texts are only for missing/unplayable local files.
+    if (!failed) {
       resetSpeakingState()
       return
     }
-    speakSequence(texts, options)
+    if (texts.length > 0) {
+      speakSequence(texts, options)
+      return
+    }
+    resetSpeakingState()
   }
 
   function playAudio(audioPath: string, fallbackText?: string, options?: SpeechOptions): void {
