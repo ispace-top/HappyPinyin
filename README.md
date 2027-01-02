@@ -15,6 +15,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![LINUX DO](https://img.shields.io/badge/LINUX-DO-FFB003?style=flat-square)](https://linux.do)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-wapedkj%2Fhappy--pinyin-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/wapedkj/happy-pinyin)
 [![Docker Pulls](https://img.shields.io/docker/pulls/wapedkj/happy-pinyin)](https://hub.docker.com/r/wapedkj/happy-pinyin)
 
